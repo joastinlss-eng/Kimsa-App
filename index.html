@@ -191,13 +191,35 @@ mark.resaltado-rojo-claro{
 @keyframes vozPulso{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
 #vozPanel{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100050;
   align-items:center;gap:10px;background:#111827;color:#fff;padding:10px 12px 10px 14px;border-radius:14px;
-  box-shadow:0 8px 24px rgba(0,0,0,.35);width:max-content;max-width:min(92vw,360px)}
+  box-shadow:0 8px 24px rgba(0,0,0,.35);width:max-content;max-width:min(94vw,420px);min-width:min(90vw,280px);
+  border:2px solid transparent;transition:border-color .2s}
+#vozPanel.voz-ok{border-color:#22c55e}
+#vozPanel .voz-titulo{font-size:14px;display:flex;align-items:center;gap:6px}
+#vozPanel .voz-check{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+  background:#374151;color:#9ca3af;font-size:12px;font-weight:900;transition:all .2s}
+#vozPanel.voz-ok .voz-check{background:#22c55e;color:#fff}
+#vozPanel .voz-estado{font-size:11.5px;font-style:normal;color:#fbbf24;margin-top:3px;font-weight:600}
+#vozPanel.voz-ok .voz-estado{color:#86efac}
+#vozPanel.voz-fin .voz-estado{color:#93c5fd}
 #vozPanel .voz-punto{width:12px;height:12px;border-radius:50%;background:#ef4444;flex:none;animation:vozPulso 1s infinite}
 #vozPanel .voz-cuerpo{display:flex;flex-direction:column;min-width:0}
 #vozPanel b{font-size:14px}
-#vozPanel small{color:#cbd5e1;font-size:12px;max-height:3.4em;overflow:hidden;word-break:break-word}
-#vozPanel button{margin:0;min-height:30px;width:30px;padding:0;border-radius:50%;background:#374151;color:#fff;font-size:15px;flex:none}
+#vozPanel small{color:#e5e7eb;font-size:13px;max-height:5.2em;overflow-y:auto;word-break:break-word;line-height:1.3}
+#vozPanel button{margin:0;min-height:34px;width:34px;padding:0;border-radius:50%;background:#374151;color:#fff;font-size:16px;flex:none}
 #vozPanel button:hover{background:#dc2626}
+#vozPanel.voz-ok button{background:#16a34a}
+#vozPanel.voz-ok button:hover{background:#15803d}
+#vozRevision{display:none;margin:10px 0 4px;padding:12px 14px;border:2px solid #f59e0b;background:#fffbeb;border-radius:12px;color:#78350f}
+#vozRevision .voz-rev-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#vozRevision .voz-rev-top button{margin:0;min-height:28px;width:28px;padding:0;border-radius:50%;background:#fde68a;color:#78350f;font-size:14px}
+#vozRevision .voz-rev-cita{margin:8px 0 6px;padding:8px 10px;background:#fff;border:1px dashed #f59e0b;border-radius:8px;font-style:italic;font-size:13px;color:#451a03;word-break:break-word}
+#vozRevision ul{margin:6px 0 0 18px;padding:0;font-size:13px;color:#b45309}
+#vozRevision .voz-rev-pie{margin-top:8px;font-size:13px}
+#vozRevision.voz-rev-ok{border-color:#22c55e;background:#f0fdf4;color:#14532d}
+#vozRevision.voz-rev-ok .voz-rev-top button{background:#bbf7d0;color:#14532d}
+#vozRevision.voz-rev-ok .voz-rev-cita{border-color:#22c55e;color:#14532d}
+#btnGuardar.voz-resalta{animation:vozPulsoVerde 1.1s infinite}
+@keyframes vozPulsoVerde{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.65)}50%{box-shadow:0 0 0 9px rgba(22,163,74,0)}}
 #vozToast{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100050;background:#111827;color:#fff;
   padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:min(92vw,420px);cursor:pointer}
 #vozToast .voz-cita{margin-top:6px;color:#cbd5e1;font-size:12px;font-style:italic}
@@ -1723,6 +1745,8 @@ th{background:#f1f5f9;color:#0f172a;white-space:nowrap}
 <button type="button" class="gray" id="btnAbrirOrdenPlatos" onclick="abrirModalOrdenPlatos()">↕️ Ordenar platos</button>
 </div>
 </div>
+
+<div id="vozRevision" class="no-print"></div>
 
 <div class="cliente-label-row">
 <label for="cliente">Nombre del cliente</label>
@@ -5971,7 +5995,7 @@ function vozParsear(texto){
 /* ===== VOZ-PARSER-FIN ===== */
 
 /* ===== Pedido por voz: interfaz ===== */
-const VOZ = { rec: null, activo: false, cancelado: false, parar: false, netFallos: 0, acum: "", final: "", interim: "", timer: null, error: "", oyo: false };
+const VOZ = { rec: null, activo: false, cancelado: false, parar: false, netFallos: 0, acum: "", final: "", interim: "", timer: null, error: "", oyo: false, tUlt: 0, chk: null, vacios: 0, lang: "es-PE" };
 
 function vozPanel(){
   let p = document.getElementById("vozPanel");
@@ -5979,7 +6003,7 @@ function vozPanel(){
     p = document.createElement("div");
     p.id = "vozPanel";
     p.className = "no-print";
-    p.innerHTML = `<span class="voz-punto"></span><div class="voz-cuerpo"><b>Escuchando…</b><small id="vozTexto">Habla ahora</small></div><button type="button" id="vozX" title="Terminar de dictar">✕</button>`;
+    p.innerHTML = `<span class="voz-punto"></span><div class="voz-cuerpo"><b class="voz-titulo"><span id="vozTitulo">Escuchando…</span><span class="voz-check" id="vozCheck">✓</span></b><small id="vozTexto">Habla ahora</small><em class="voz-estado" id="vozEstado"></em></div><button type="button" id="vozX" title="Terminar de dictar">✕</button>`;
     document.body.appendChild(p);
     p.querySelector("#vozX").addEventListener("click", () => vozTerminar());
   }
@@ -6001,6 +6025,119 @@ function vozToast(html, ms){
   t._h = setTimeout(() => { t.style.display = "none"; }, ms || 6000);
 }
 
+/* Une los resultados del reconocimiento evitando las repeticiones acumuladas que Chrome/Android suele enviar
+   (ej.: "dos ceviches" / "dos ceviches y un arroz" / "dos ceviches y un arroz con pollo"). */
+function vozUnirResultados(results){
+  const nrm = s => vozNorm(s).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
+  const finales = [];
+  const interinos = [];
+  for(let i = 0; i < results.length; i++){
+    const t = String((results[i][0] && results[i][0].transcript) || "").trim();
+    if(!t) continue;
+    if(results[i].isFinal){
+      if(finales.length){
+        const ult = finales[finales.length - 1];
+        const tn = nrm(t), ln = nrm(ult);
+        if(tn === ln) continue;                                          // repetido exacto
+        if(tn.startsWith(ln + " ")){ finales[finales.length - 1] = t; continue; }   // versión ampliada: reemplaza
+        if(ln.startsWith(tn + " ") && tn.split(" ").length >= 3) continue;           // versión recortada: se ignora
+      }
+      finales.push(t);
+    } else {
+      interinos.push(t);
+    }
+  }
+  let inter = interinos.join(" ").trim();
+  // El texto provisional a veces repite lo ya finalizado: se le quita ese comienzo
+  if(inter && finales.length){
+    const ult = finales[finales.length - 1];
+    const pal = ult.split(/\s+/).filter(Boolean);
+    const ip = inter.split(/\s+/).filter(Boolean);
+    if(ip.length >= pal.length && nrm(ip.slice(0, pal.length).join(" ")) === nrm(ult)) inter = ip.slice(pal.length).join(" ");
+  }
+  return { fin: finales.join(" ").trim(), inter };
+}
+
+/* Plataforma: iOS (iPhone/iPad, también iPadOS que se hace pasar por Mac), Android, PC; y si está instalada como app */
+function vozPlataforma(){
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  const android = /Android/i.test(ua);
+  let standalone = false;
+  try{ standalone = !!navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }catch(e){}
+  return { ios, android, standalone, movil: ios || android };
+}
+
+function vozMensajeSinSoporte(){
+  const pl = vozPlataforma();
+  if(pl.ios) return "Este navegador no permite dictado por voz.\n\nEn iPhone/iPad abre la página en Safari (iOS 14.5 o superior) y activa Ajustes › General › Teclado › Activar dictado.\nMientras tanto puedes escribir el pedido o usar el micrófono 🎤 del teclado.";
+  if(pl.android) return "Este navegador no permite dictado por voz.\n\nAbre la página en Google Chrome. Mientras tanto puedes usar el micrófono 🎤 del teclado.";
+  return "Este navegador no permite dictado por voz.\n\nUsa Google Chrome, Microsoft Edge o Safari.";
+}
+
+function vozMensajePermiso(){
+  const pl = vozPlataforma();
+  if(pl.ios && pl.standalone) return "iPhone: en la app de pantalla de inicio el micrófono suele estar bloqueado. Abre la página en Safari, o activa Ajustes › Safari › Micrófono y Ajustes › General › Teclado › Activar dictado.";
+  if(pl.ios) return "Permite el micrófono para esta página (aA › Ajustes del sitio web › Micrófono › Permitir) y activa Ajustes › General › Teclado › Activar dictado.";
+  if(pl.android) return "Permite el micrófono: toca el candado junto a la dirección › Permisos › Micrófono › Permitir.";
+  return "Permite el uso del micrófono en el navegador (ícono del candado).";
+}
+
+/* ✓ verde = todo lo dicho ya quedó anotado (ya no hay texto "en proceso"). */
+function vozActualizarCheck(){
+  const p = document.getElementById("vozPanel");
+  if(!p || !VOZ.activo) return;
+  const txt = (VOZ.acum + " " + VOZ.final + " " + VOZ.interim).replace(/\s+/g, " ").trim();
+  const pendiente = !!VOZ.interim.trim();
+  const quieto = Date.now() - (VOZ.tUlt || 0) > 1200;     // sin palabras nuevas por >1.2 s
+  const listo = !!txt && (!pendiente || quieto) && !VOZ.parar;
+  const titulo = p.querySelector("#vozTitulo");
+  const estado = p.querySelector("#vozEstado");
+  p.classList.toggle("voz-ok", listo);
+  p.classList.toggle("voz-fin", !!VOZ.parar);
+  if(VOZ.parar){
+    if(titulo) titulo.textContent = "Anotando…";
+    if(estado) estado.textContent = "Cerrando y pasando el pedido al formulario…";
+  } else if(!txt){
+    if(titulo) titulo.textContent = "Escuchando…";
+    if(estado) estado.textContent = "";
+  } else if(listo){
+    if(titulo) titulo.textContent = "Escuchando… todo anotado";
+    if(estado) estado.textContent = "✓ Ya está anotado lo que dijiste. Presiona ✕ para revisar y corregir.";
+  } else {
+    if(titulo) titulo.textContent = "Escuchando…";
+    if(estado) estado.textContent = "Anotando lo último que dijiste… espera el ✓";
+  }
+}
+
+function vozOcultarRevision(){
+  const r = document.getElementById("vozRevision");
+  if(r){ r.style.display = "none"; r.innerHTML = ""; }
+  const g = document.getElementById("btnGuardar");
+  if(g) g.classList.remove("voz-resalta");
+}
+
+/* Muestra arriba del formulario lo que se escuchó y los avisos, para corregir y luego guardar a mano. */
+function vozMostrarRevision(texto, avisos, resumen){
+  const r = document.getElementById("vozRevision");
+  if(!r) return;
+  const hayAvisos = Array.isArray(avisos) && avisos.length;
+  r.className = "no-print" + (hayAvisos ? "" : " voz-rev-ok");
+  r.innerHTML =
+    `<div class="voz-rev-top"><b>${hayAvisos ? "🎤 Pedido anotado — revisa y corrige" : "🎤 Pedido anotado ✓ — revísalo"}</b><button type="button" id="vozRevCerrar" title="Ocultar">✕</button></div>` +
+    `<div class="voz-rev-cita">«${esc(texto)}»</div>` +
+    (resumen ? `<div style="font-size:13px"><b>${esc(resumen)}</b></div>` : "") +
+    (hayAvisos ? `<ul>${avisos.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "") +
+    `<div class="voz-rev-pie">Corrige lo que haga falta en el formulario y luego presiona <b>💾 Guardar pedido</b>. <u>No se guarda solo.</u></div>`;
+  r.style.display = "block";
+  const x = r.querySelector("#vozRevCerrar");
+  if(x) x.addEventListener("click", vozOcultarRevision);
+  const g = document.getElementById("btnGuardar");
+  if(g) g.classList.add("voz-resalta");
+  const t = document.getElementById("tituloFormulario");
+  if(t && t.scrollIntoView){ try{ t.scrollIntoView({ behavior: "smooth", block: "start" }); }catch(e){} }
+}
+
 // Ya no hay cierre automático por silencio: el dictado sigue escuchando hasta que se presione la ✕.
 function vozTimer(ms){
   clearTimeout(VOZ.timer);
@@ -6010,6 +6147,7 @@ function vozTimer(ms){
 function vozTerminar(){
   if(!VOZ.activo) return;
   VOZ.parar = true;
+  vozActualizarCheck();
   clearTimeout(VOZ.timer);
   try{ VOZ.rec && VOZ.rec.stop(); }catch(e){}
   // Respaldo: si el navegador no dispara "onend", se cierra igual
@@ -6021,6 +6159,7 @@ function vozTerminar(){
 function vozCancelar(){
   VOZ.cancelado = true;
   clearTimeout(VOZ.timer);
+  clearInterval(VOZ.chk); VOZ.chk = null;
   try{ VOZ.rec && VOZ.rec.abort(); }catch(e){}
   VOZ.activo = false;
   const p = document.getElementById("vozPanel");
@@ -6032,7 +6171,7 @@ function vozCancelar(){
 window.iniciarPedidoVoz = function(){
   if(VOZ.activo){ vozTerminar(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ alert("Este navegador no permite reconocimiento de voz. Usa Google Chrome o Microsoft Edge."); return; }
+  if(!SR){ alert(vozMensajeSinSoporte()); return; }
   if(editandoId !== null){ alert("Estás editando un pedido. Guarda o cancela la edición antes de dictar uno nuevo."); return; }
   const d = dia();
   if(!d || d.cerrado){ alert("Este día ya está cerrado."); return; }
@@ -6040,11 +6179,20 @@ window.iniciarPedidoVoz = function(){
 
   VOZ.activo = true; VOZ.cancelado = false; VOZ.parar = false;
   VOZ.acum = ""; VOZ.final = ""; VOZ.interim = ""; VOZ.error = ""; VOZ.oyo = false;
-  VOZ.netFallos = 0;
+  VOZ.netFallos = 0; VOZ.tUlt = 0; VOZ.vacios = 0;
+  const PL = vozPlataforma();
+  // iOS corta la escucha con frecuencia y puede negar reinicios que no vengan de un toque: se reintenta menos
+  const MAX_VACIOS = PL.ios ? 1 : 4;
+  VOZ.lang = PL.ios ? "es-MX" : "es-PE";
+  vozOcultarRevision();
 
   const panel = vozPanel();
   panel.style.display = "flex";
+  panel.classList.remove("voz-ok", "voz-fin");
   panel.querySelector("#vozTexto").textContent = "Habla ahora";
+  clearInterval(VOZ.chk);
+  VOZ.chk = setInterval(vozActualizarCheck, 300);
+  vozActualizarCheck();
   const btn = document.getElementById("btnVoz");
   if(btn) btn.classList.add("voz-activo");
 
@@ -6053,7 +6201,7 @@ window.iniciarPedidoVoz = function(){
   // Cada reinicio usa una instancia nueva del reconocimiento (más estable que reutilizar la misma)
   function armar(){
     const rec = new SR();
-    rec.lang = "es-PE";
+    rec.lang = VOZ.lang;
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
@@ -6061,19 +6209,23 @@ window.iniciarPedidoVoz = function(){
 
     rec.onresult = e => {
       if(rec !== VOZ.rec) return;
-      let fin = "", inter = "";
-      for(let i = 0; i < e.results.length; i++){
-        const t = e.results[i][0].transcript;
-        if(e.results[i].isFinal) fin += t + " "; else inter += t;
-      }
-      VOZ.final = fin; VOZ.interim = inter; VOZ.oyo = true;
+      const u = vozUnirResultados(e.results);
+      const prevTxt = (VOZ.final + " " + VOZ.interim).trim();
+      VOZ.final = u.fin; VOZ.interim = u.inter; VOZ.oyo = true;
       VOZ.netFallos = 0;
-      panel.querySelector("#vozTexto").textContent = (VOZ.acum + " " + fin + inter).trim() || "Habla ahora";
+      if((VOZ.final + " " + VOZ.interim).trim() !== prevTxt) VOZ.tUlt = Date.now();
+      panel.querySelector("#vozTexto").textContent = textoActual() || "Habla ahora";
+      vozActualizarCheck();
     };
     rec.onerror = e => {
       if(rec !== VOZ.rec) return;
-      if(e.error === "not-allowed" || e.error === "service-not-allowed") VOZ.error = "Permite el uso del micrófono en el navegador (ícono del candado).";
+      if(e.error === "not-allowed" || e.error === "service-not-allowed") VOZ.error = vozMensajePermiso();
       else if(e.error === "audio-capture") VOZ.error = "No se detecta ningún micrófono.";
+      else if(e.error === "language-not-supported"){
+        // El idioma pedido no existe en este dispositivo: se prueba con español genérico
+        if(VOZ.lang !== "es-ES"){ VOZ.lang = "es-ES"; panel.querySelector("#vozTexto").textContent = (textoActual() + " (ajustando idioma…)").trim(); }
+        else VOZ.error = "Este dispositivo no tiene dictado en español. Actívalo en Ajustes del teléfono.";
+      }
       else if(e.error === "network"){
         // Corte momentáneo del servicio de voz: se reintenta solo varias veces antes de rendirse
         VOZ.netFallos = (VOZ.netFallos || 0) + 1;
@@ -6086,6 +6238,13 @@ window.iniciarPedidoVoz = function(){
       clearTimeout(VOZ.timer);
       // Si el navegador corta la escucha por su cuenta (silencio, tiempo máximo, corte de red),
       // se reinicia y se conserva lo ya dictado, hasta que se presione la ✕.
+      // Si el navegador corta varias veces seguidas sin captar nada nuevo (típico de iOS), no se insiste:
+      // se procesa lo dictado hasta ese momento para no dejar al usuario esperando.
+      if(VOZ.activo && !VOZ.parar && !VOZ.cancelado && !VOZ.error){
+        const hubo = (VOZ.final + " " + VOZ.interim).trim() !== "";
+        VOZ.vacios = hubo ? 0 : (VOZ.vacios || 0) + 1;
+        if(VOZ.vacios > MAX_VACIOS && textoActual()){ VOZ.parar = true; }
+      }
       if(VOZ.activo && !VOZ.parar && !VOZ.cancelado && !VOZ.error){
         VOZ.acum = textoActual();
         VOZ.final = ""; VOZ.interim = "";
@@ -6095,6 +6254,7 @@ window.iniciarPedidoVoz = function(){
           try{ armar(); VOZ.rec.start(); }
           catch(err){
             VOZ.netFallos = (VOZ.netFallos || 0) + 1;
+            if(PL.ios && textoActual()){ VOZ.parar = true; try{ VOZ.rec.onend(); }catch(e3){} return; }
             if(VOZ.netFallos > 6){ VOZ.error = "No se pudo reiniciar el micrófono."; try{ VOZ.rec.onend(); }catch(e2){} }
             else { try{ VOZ.rec.onend(); }catch(e2){} }
           }
@@ -6103,6 +6263,7 @@ window.iniciarPedidoVoz = function(){
       }
       const cancelado = VOZ.cancelado;
       VOZ.activo = false;
+      clearInterval(VOZ.chk); VOZ.chk = null;
       panel.style.display = "none";
       if(btn) btn.classList.remove("voz-activo");
       if(cancelado) return;
@@ -6118,20 +6279,23 @@ window.iniciarPedidoVoz = function(){
     VOZ.rec.start();
   }catch(err){
     VOZ.activo = false; panel.style.display = "none";
+    clearInterval(VOZ.chk); VOZ.chk = null;
     if(btn) btn.classList.remove("voz-activo");
+    vozToast("🎤 No se pudo iniciar el micrófono. " + esc(vozMensajePermiso()), 9000);
   }
 };
 
 async function vozProcesar(texto){
   if(!texto){ vozToast("🎤 No te escuché. Intenta de nuevo."); return; }
   const r = vozParsear(texto);
-  const citado = `<div class="voz-cita">«${esc(texto)}»</div>`;
   if(!r.productos.length){
-    vozToast(`⚠️ No entendí ningún producto.${citado}`, 9000);
+    // No se toca el formulario: solo se muestra lo que se escuchó para que se pueda corregir o repetir
+    vozMostrarRevision(texto, ["No entendí ningún producto. Escribe el pedido a mano o vuelve a dictarlo."], "");
+    vozToast("⚠️ No entendí ningún producto. Revisa el texto escuchado arriba del formulario.", 6000);
     return;
   }
 
-  // Rellenar el formulario
+  // Rellenar el formulario (queda listo para revisar y corregir)
   $("cliente").value = r.cliente || "";
   $("observacion").value = r.observacion || "";
   $("productos").innerHTML = "";
@@ -6148,17 +6312,23 @@ async function vozProcesar(texto){
   calcularVueltoEnVivo();
   actualizarSugerenciaCliente();
 
-  if(r.avisos.length){
-    vozToast(`⚠️ Revisa el pedido (no se guardó):<br>• ${r.avisos.map(esc).join("<br>• ")}${citado}`, 14000);
-    return;
-  }
-  const ok = await guardarPedido();
-  if(ok){
-    const nProd = r.productos.reduce((s, p) => s + p.cantidad, 0);
-    vozToast(`✅ Pedido guardado · ${nProd} producto${nProd === 1 ? "" : "s"} · S/ ${total.toFixed(2)}${citado}`, 7000);
-    if($("cliente")) $("cliente").focus();
-  }
+  const nProd = r.productos.reduce((s, p) => s + p.cantidad, 0);
+  const resumen = `${nProd} producto${nProd === 1 ? "" : "s"} · S/ ${total.toFixed(2)}`;
+  // Nunca se guarda solo: el pedido queda cargado en el formulario para revisarlo y guardarlo con el botón.
+  vozMostrarRevision(texto, r.avisos, resumen);
+  vozToast(`✅ Pedido anotado · ${esc(resumen)}<br>Revísalo y presiona <b>💾 Guardar pedido</b>.`, 6000);
 }
+
+// Al guardar el pedido (a mano) se quita el aviso de revisión
+(function(){
+  const _gp = window.guardarPedido;
+  if(typeof _gp !== "function") return;
+  window.guardarPedido = async function(){
+    const ok = await _gp.apply(this, arguments);
+    if(ok) vozOcultarRevision();
+    return ok;
+  };
+})();
 /* ===== fin pedido por voz ===== */
 
 function cargarPedidoParaEditar(id){
