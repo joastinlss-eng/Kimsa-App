@@ -3795,43 +3795,74 @@ function fusionarDispositivos(localDevs, remoteDevs){
   return Array.from(map.values());
 }
 
+// Caché de lo último enviado a la nube: así cada guardado sube SOLO lo que cambió
+// (antes se reenviaba todo el documento: todos los días, usuarios con fotos, catálogo, etc.)
+const ultimoEnviadoNube = { datos: {}, papelera: {}, otros: {} };
+
 async function guardarDatos(clavesBorradasFirestore = []){
   purgarPapeleraExpirada(Date.now());
   sincronizarCategoriasConPedidosYCatalogo();
   ultimaModificacionLocalMs = Date.now();
+
+  // 1) Primero se calcula y se lanza el envío a la nube (lo más urgente)
+  let envio = null;
+  if(docRef){
+    try{
+      const datosPatch = {};
+      Object.keys(datos).forEach(f => {
+        const js = JSON.stringify(datos[f]);
+        if(ultimoEnviadoNube.datos[f] !== js){
+          datosPatch[f] = datos[f];
+          ultimoEnviadoNube.datos[f] = js;
+        }
+      });
+      const papeleraPatch = {};
+      Object.keys(papeleraDias).forEach(f => {
+        const js = JSON.stringify(papeleraDias[f]);
+        if(ultimoEnviadoNube.papelera[f] !== js){
+          papeleraPatch[f] = papeleraDias[f];
+          ultimoEnviadoNube.papelera[f] = js;
+        }
+      });
+      if(Array.isArray(clavesBorradasFirestore)){
+        clavesBorradasFirestore.forEach(f => {
+          if(!f) return;
+          if(!(f in datos)){ datosPatch[f] = deleteField(); delete ultimoEnviadoNube.datos[f]; }
+          if(!(f in papeleraDias)){ papeleraPatch[f] = deleteField(); delete ultimoEnviadoNube.papelera[f]; }
+        });
+      }
+      const payload = { actualizadoEn: ultimaModificacionLocalMs, dispositivosConectados };
+      if(Object.keys(datosPatch).length) payload.datos = datosPatch;
+      if(Object.keys(papeleraPatch).length) payload.papeleraDias = papeleraPatch;
+      // Campos pesados/poco frecuentes: solo si cambiaron
+      const pesados = { usuariosDB, clientesDB, catalogoProductos, obsOpciones, categoriasOrden, semaforoMinTV };
+      Object.keys(pesados).forEach(k => {
+        const js = JSON.stringify(pesados[k]);
+        if(ultimoEnviadoNube.otros[k] !== js){
+          payload[k] = pesados[k];
+          ultimoEnviadoNube.otros[k] = js;
+        }
+      });
+      envio = setDoc(docRef, payload, { merge: true });
+    }catch(e){
+      console.error("Error preparando sincronización con Firestore:", e);
+    }
+  }
+
+  // 2) Mientras tanto se guarda en el almacenamiento local
   localStorage.setItem(clave, JSON.stringify(datos));
   guardarPapeleraLocal();
   guardarCatalogoLocal();
   guardarObsOpcionesLocal();
   guardarCategoriasOrdenLocal();
   guardarUsuariosDB();
-  if(docRef){
+
+  if(envio){
     try{
-      const datosPatch = { ...datos };
-      const papeleraPatch = { ...papeleraDias };
-      if(Array.isArray(clavesBorradasFirestore)){
-        clavesBorradasFirestore.forEach(f => {
-          if(f && !(f in datosPatch)){
-            datosPatch[f] = deleteField();
-          }
-          if(f && !(f in papeleraPatch)){
-            papeleraPatch[f] = deleteField();
-          }
-        });
-      }
-      await setDoc(docRef, {
-        datos: datosPatch,
-        papeleraDias: papeleraPatch,
-        dispositivosConectados,
-        usuariosDB,
-        clientesDB,
-        catalogoProductos,
-        obsOpciones,
-        categoriasOrden,
-        semaforoMinTV,
-        actualizadoEn: ultimaModificacionLocalMs
-      }, { merge: true });
+      await envio;
     }catch(e){
+      // Si falló, se reenvía todo en el próximo guardado
+      ultimoEnviadoNube.datos = {}; ultimoEnviadoNube.papelera = {}; ultimoEnviadoNube.otros = {};
       console.error("Error sincronizando con Firestore:", e);
     }
   }
