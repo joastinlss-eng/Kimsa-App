@@ -5971,7 +5971,7 @@ function vozParsear(texto){
 /* ===== VOZ-PARSER-FIN ===== */
 
 /* ===== Pedido por voz: interfaz ===== */
-const VOZ = { rec: null, activo: false, cancelado: false, parar: false, acum: "", final: "", interim: "", timer: null, error: "", oyo: false };
+const VOZ = { rec: null, activo: false, cancelado: false, parar: false, netFallos: 0, acum: "", final: "", interim: "", timer: null, error: "", oyo: false };
 
 function vozPanel(){
   let p = document.getElementById("vozPanel");
@@ -6038,13 +6038,9 @@ window.iniciarPedidoVoz = function(){
   if(!d || d.cerrado){ alert("Este día ya está cerrado."); return; }
   if(typeof cerrarPopupObs === "function") cerrarPopupObs();
 
-  const rec = new SR();
-  rec.lang = "es-PE";
-  rec.continuous = true;
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-  VOZ.rec = rec; VOZ.activo = true; VOZ.cancelado = false; VOZ.parar = false;
+  VOZ.activo = true; VOZ.cancelado = false; VOZ.parar = false;
   VOZ.acum = ""; VOZ.final = ""; VOZ.interim = ""; VOZ.error = ""; VOZ.oyo = false;
+  VOZ.netFallos = 0;
 
   const panel = vozPanel();
   panel.style.display = "flex";
@@ -6052,50 +6048,74 @@ window.iniciarPedidoVoz = function(){
   const btn = document.getElementById("btnVoz");
   if(btn) btn.classList.add("voz-activo");
 
-  rec.onresult = e => {
-    let fin = "", inter = "";
-    for(let i = 0; i < e.results.length; i++){
-      const t = e.results[i][0].transcript;
-      if(e.results[i].isFinal) fin += t + " "; else inter += t;
-    }
-    VOZ.final = fin; VOZ.interim = inter; VOZ.oyo = true;
-    panel.querySelector("#vozTexto").textContent = (VOZ.acum + " " + fin + inter).trim() || "Habla ahora";
-  };
-  rec.onerror = e => {
-    if(e.error === "not-allowed" || e.error === "service-not-allowed") VOZ.error = "Permite el uso del micrófono en el navegador (ícono del candado).";
-    else if(e.error === "audio-capture") VOZ.error = "No se detecta ningún micrófono.";
-    else if(e.error === "network") VOZ.error = "Sin conexión: el reconocimiento de voz necesita internet.";
-  };
-  rec.onend = () => {
-    clearTimeout(VOZ.timer);
-    // El navegador corta el reconocimiento por su cuenta (silencio, tiempo máximo): se reinicia
-    // y se conserva lo ya dictado, hasta que se presione la ✕.
-    if(VOZ.activo && !VOZ.parar && !VOZ.cancelado && !VOZ.error){
-      VOZ.acum = (VOZ.acum + " " + VOZ.final + " " + VOZ.interim).replace(/\s+/g, " ").trim();
-      VOZ.final = ""; VOZ.interim = "";
-      setTimeout(() => {
-        if(!VOZ.activo || VOZ.parar || VOZ.cancelado) return;
-        try{ rec.start(); }
-        catch(err){
-          // Si no se puede reiniciar, se cierra y se procesa lo dictado
-          VOZ.parar = true;
-          try{ rec.onend(); }catch(e){}
-        }
-      }, 250);
-      return;
-    }
-    const cancelado = VOZ.cancelado;
-    VOZ.activo = false;
-    panel.style.display = "none";
-    if(btn) btn.classList.remove("voz-activo");
-    if(cancelado) return;
-    if(VOZ.error){ vozToast("🎤 " + esc(VOZ.error), 8000); return; }
-    const textoFinal = (VOZ.acum + " " + VOZ.final + " " + VOZ.interim).replace(/\s+/g, " ").trim();
-    if(!textoFinal) return;   // ✕ sin haber dictado nada: simplemente se cierra
-    vozProcesar(textoFinal);
-  };
+  const textoActual = () => (VOZ.acum + " " + VOZ.final + " " + VOZ.interim).replace(/\s+/g, " ").trim();
+
+  // Cada reinicio usa una instancia nueva del reconocimiento (más estable que reutilizar la misma)
+  function armar(){
+    const rec = new SR();
+    rec.lang = "es-PE";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    VOZ.rec = rec;
+
+    rec.onresult = e => {
+      if(rec !== VOZ.rec) return;
+      let fin = "", inter = "";
+      for(let i = 0; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) fin += t + " "; else inter += t;
+      }
+      VOZ.final = fin; VOZ.interim = inter; VOZ.oyo = true;
+      VOZ.netFallos = 0;
+      panel.querySelector("#vozTexto").textContent = (VOZ.acum + " " + fin + inter).trim() || "Habla ahora";
+    };
+    rec.onerror = e => {
+      if(rec !== VOZ.rec) return;
+      if(e.error === "not-allowed" || e.error === "service-not-allowed") VOZ.error = "Permite el uso del micrófono en el navegador (ícono del candado).";
+      else if(e.error === "audio-capture") VOZ.error = "No se detecta ningún micrófono.";
+      else if(e.error === "network"){
+        // Corte momentáneo del servicio de voz: se reintenta solo varias veces antes de rendirse
+        VOZ.netFallos = (VOZ.netFallos || 0) + 1;
+        if(VOZ.netFallos > 6) VOZ.error = "Sin conexión: el reconocimiento de voz necesita internet.";
+        else panel.querySelector("#vozTexto").textContent = (textoActual() + " (reconectando…)").trim();
+      }
+    };
+    rec.onend = () => {
+      if(rec !== VOZ.rec) return;
+      clearTimeout(VOZ.timer);
+      // Si el navegador corta la escucha por su cuenta (silencio, tiempo máximo, corte de red),
+      // se reinicia y se conserva lo ya dictado, hasta que se presione la ✕.
+      if(VOZ.activo && !VOZ.parar && !VOZ.cancelado && !VOZ.error){
+        VOZ.acum = textoActual();
+        VOZ.final = ""; VOZ.interim = "";
+        const espera = VOZ.netFallos ? Math.min(3000, 500 * VOZ.netFallos) : 250;
+        setTimeout(() => {
+          if(!VOZ.activo || VOZ.parar || VOZ.cancelado) return;
+          try{ armar(); VOZ.rec.start(); }
+          catch(err){
+            VOZ.netFallos = (VOZ.netFallos || 0) + 1;
+            if(VOZ.netFallos > 6){ VOZ.error = "No se pudo reiniciar el micrófono."; try{ VOZ.rec.onend(); }catch(e2){} }
+            else { try{ VOZ.rec.onend(); }catch(e2){} }
+          }
+        }, espera);
+        return;
+      }
+      const cancelado = VOZ.cancelado;
+      VOZ.activo = false;
+      panel.style.display = "none";
+      if(btn) btn.classList.remove("voz-activo");
+      if(cancelado) return;
+      const textoFinal = textoActual();
+      if(VOZ.error && !textoFinal){ vozToast("🎤 " + esc(VOZ.error), 8000); return; }
+      if(!textoFinal) return;   // ✕ sin haber dictado nada: simplemente se cierra
+      vozProcesar(textoFinal);  // si hubo un error pero ya se había dictado algo, se procesa lo dictado
+    };
+  }
+
   try{
-    rec.start();
+    armar();
+    VOZ.rec.start();
   }catch(err){
     VOZ.activo = false; panel.style.display = "none";
     if(btn) btn.classList.remove("voz-activo");
