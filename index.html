@@ -187,6 +187,21 @@ mark.resaltado-rojo-claro{
   display:inline-flex;align-items:center;gap:4px;
 }
 .btn-lapiz-cliente:hover{background:#e2e8f0}
+#btnVoz.voz-activo{animation:vozPulso 1s infinite}
+@keyframes vozPulso{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
+#vozPanel{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100050;
+  align-items:center;gap:10px;background:#111827;color:#fff;padding:10px 12px 10px 14px;border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);width:max-content;max-width:min(92vw,360px)}
+#vozPanel .voz-punto{width:12px;height:12px;border-radius:50%;background:#ef4444;flex:none;animation:vozPulso 1s infinite}
+#vozPanel .voz-cuerpo{display:flex;flex-direction:column;min-width:0}
+#vozPanel b{font-size:14px}
+#vozPanel small{color:#cbd5e1;font-size:12px;max-height:3.4em;overflow:hidden;word-break:break-word}
+#vozPanel button{margin:0;min-height:30px;width:30px;padding:0;border-radius:50%;background:#374151;color:#fff;font-size:15px;flex:none}
+#vozPanel button:hover{background:#dc2626}
+#vozToast{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100050;background:#111827;color:#fff;
+  padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:min(92vw,420px);cursor:pointer}
+#vozToast .voz-cita{margin-top:6px;color:#cbd5e1;font-size:12px;font-style:italic}
+
 .cliente-autocomplete-wrap{position:relative}
 .cliente-ghost-lista{
   margin-top:5px;display:none;flex-direction:column;gap:4px;
@@ -210,6 +225,73 @@ mark.resaltado-rojo-claro{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
 }
 .prod-ghost-opcion:hover{background:#eff6ff;color:#1e293b;border-color:#93c5fd}
+
+/* OBSERVACIONES POR PRODUCTO */
+.prod-nombre-wrap{display:flex;gap:6px;align-items:stretch}
+.prod-nombre-wrap .nombre{flex:1;min-width:0}
+.btn-obs{
+  margin:0;padding:0 11px;min-height:44px;white-space:nowrap;
+  background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:8px;
+  font-size:13px;font-weight:800;
+}
+.btn-obs:hover{background:#ffedd5}
+.obs-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.obs-chips:empty{display:none}
+.obs-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#fff7ed;color:#9a3412;border:1px solid #fdba74;
+  padding:3px 4px 3px 7px;border-radius:999px;font-size:12px;font-weight:700;
+  cursor:grab;user-select:none;touch-action:none;
+}
+.obs-chip-grip{color:#fb923c;font-size:11px;letter-spacing:-2px}
+.obs-chip-x{
+  margin:0;padding:0;min-height:18px;width:18px;border-radius:999px;
+  background:#fee2e2;color:#991b1b;border:0;font-size:10px;font-weight:900;line-height:1;
+}
+.obs-chip-x:hover{background:#ef4444;color:#fff}
+.obs-chip.obs-chip-drag{opacity:.75;box-shadow:0 4px 12px rgba(7,23,43,.3);cursor:grabbing;background:#ffedd5}
+
+.obs-popup{
+  position:fixed;z-index:1200;width:340px;max-width:calc(100vw - 16px);
+  background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:10px;
+  box-shadow:0 10px 28px rgba(7,23,43,.3);color:#0f172a;
+}
+.obs-popup-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px}
+.obs-popup-cerrar{margin:0;padding:0;min-height:26px;width:26px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:12px}
+.obs-popup-lista{
+  max-height:230px;overflow-y:auto;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;
+  align-content:flex-start;outline:none;margin-bottom:8px;padding:2px;
+}
+.obs-btn-op{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;
+  border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;cursor:grab;
+  font-size:13px;font-weight:700;user-select:none;touch-action:none;
+}
+.obs-btn-op:hover{background:#e0ecff;border-color:#93c5fd}
+.obs-btn-op.sel{background:#ffedd5;border-color:#fb923c;color:#9a3412}
+.obs-btn-op.foco{box-shadow:0 0 0 2px rgba(37,99,235,.45)}
+.obs-btn-op.arrastrando{opacity:.8;box-shadow:0 4px 12px rgba(7,23,43,.3);cursor:grabbing}
+.obs-btn-check{font-weight:900;color:#ea580c}
+.obs-btn-check:empty{display:none}
+.obs-btn-op button{margin:0;padding:0;min-height:22px;width:22px;border-radius:999px;background:#ffffff;border:1px solid #cbd5e1;color:#0f172a;font-size:11px}
+.obs-btn-op button:hover{background:#e2e8f0}
+.obs-btn-op button.obs-op-del{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.obs-btn-op input{min-height:30px;padding:4px 8px;font-size:13px;width:140px}
+.obs-popup-editar{margin:0 6px 0 auto;min-height:26px;padding:0 10px;font-size:12px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1}
+.obs-popup-editar.activo{background:#2563eb;color:#fff;border-color:#2563eb}
+.obs-popup-nueva{display:flex;gap:6px;margin-bottom:8px}
+.obs-popup-nueva input{min-height:36px;padding:6px 10px;font-size:13px}
+.obs-popup-nueva button{margin:0;min-height:36px;padding:0 12px}
+.obs-popup-especifico{margin-bottom:8px}
+.obs-popup-especifico label{display:block;font-size:11px;font-weight:700;color:#666;margin:0 0 3px}
+.obs-popup-especifico input{width:100%;box-sizing:border-box;min-height:36px;padding:6px 10px;font-size:13px}
+.obs-popup-pie{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.obs-popup-ayuda{font-size:11px;color:#64748b}
+.obs-popup-pie button{margin:0;min-height:36px}
+.tv-item-obs{
+  display:block;width:fit-content;margin:1px 0 3px 10px;font-size:.85em;font-weight:800;
+  background:rgba(255,255,255,0.55);padding:1px 6px;border-radius:5px;
+}
 
 .chips-cat-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip-cat{
@@ -321,6 +403,9 @@ th{background:#f1f5f9;color:#0f172a;white-space:nowrap}
 .opened{color:#1d4ed8;font-weight:bold}
 .history-item{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .history-item button.btn-dia{flex:1;min-width:220px;text-align:left;justify-content:flex-start;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;margin:0;line-height:1.4}
+.history-item button.btn-dia.dia-reabierto{background:#dcfce7;border-color:#86efac}
+.history-item button.btn-dia.dia-reabierto:hover{background:#bbf7d0;border-color:#4ade80}
+.estado-dia-reabierto{display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:8px;padding:3px 10px;font-weight:bold}
 .history-item button.btn-dia:hover{background:#eff6ff;border-color:#93c5fd}
 .muted{color:#475569;font-size:13px}
 .btn-lapiz{background:none;border:0;cursor:pointer;font-size:14px;padding:2px 6px;margin-left:4px;min-height:auto;color:#ea580c}
@@ -1212,6 +1297,19 @@ th{background:#f1f5f9;color:#0f172a;white-space:nowrap}
   outline:2px solid #2563eb;
   background:#dbeafe;
 }
+.cal-celda-dia.dia-reabierto,
+.cal-celda-dia.dia-reabierto.con-deuda,
+.cal-celda-dia.dia-reabierto.seleccionada{
+  background:#dcfce7;
+  border-color:#86efac;
+}
+.cal-celda-dia.dia-reabierto:hover{
+  background:#bbf7d0;
+  border-color:#4ade80;
+}
+.cal-celda-dia.dia-reabierto .cal-monto-dia{
+  color:#166534;
+}
 .cal-num-dia{
   font-size:12px;
   font-weight:800;
@@ -1608,6 +1706,7 @@ th{background:#f1f5f9;color:#0f172a;white-space:nowrap}
 <div class="form-header-actions">
 <h2 id="tituloFormulario">➕ Registrar pedido</h2>
 <div class="form-header-btns">
+<button type="button" class="red" id="btnVoz" onclick="iniciarPedidoVoz()" title="Dictar el pedido completo con la voz">🎤 Pedido por voz</button>
 <button type="button" class="blue" id="btnAbrirCatalogo" onclick="abrirModalCatalogo()">🍽️ Plato/Catálogo</button>
 <button type="button" class="gray" id="btnAbrirOrdenPlatos" onclick="abrirModalOrdenPlatos()">↕️ Ordenar platos</button>
 </div>
@@ -1627,7 +1726,7 @@ th{background:#f1f5f9;color:#0f172a;white-space:nowrap}
 <button class="gray" onclick="agregarFilaProducto()">+ Añadir otro producto</button>
 
 <label style="margin-top:15px">Observaciones</label>
-<input id="observacion" placeholder="Ej. Sin ensalada, entregar a domicilio">
+<input id="observacion" placeholder="Ej. Sin ensalada, entregar a domicilio" onkeydown="manejarEnterObservacion(event)">
 
 <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
 <button class="green" id="btnGuardar" onclick="guardarPedido()">💾 Guardar pedido</button>
@@ -1671,7 +1770,7 @@ th{background:#f1f5f9;color:#0f172a;white-space:nowrap}
 <div style="display:flex;flex-wrap:wrap;gap:6px">
 <button class="red" id="cerrarBtn" onclick="cerrarDia()">Cerrar día</button>
 <button class="gray" id="reabrirBtn" onclick="reabrirDia()">🔓 Reabrir día</button>
-<button class="gray" onclick="imprimir()">🖨️ Imprimir reporte 80 mm</button>
+<button class="gray" onclick="imprimir()">🖨️ Imprimir reporte</button>
 </div>
 </section>
 
@@ -2004,6 +2103,51 @@ let catalogoProductos = (() => {
 
 function guardarCatalogoLocal(){
   localStorage.setItem(claveCatalogoDB, JSON.stringify(catalogoProductos));
+}
+
+/* Opciones de observaciones por producto (con limón, sin sal, etc.) */
+const claveObsOpciones = "kimsa_obs_opciones_v1";
+const obsOpcionesPorDefecto = ["Con limón","Sin limón","Con sal","Sin sal","Con vinagreta","Sin vinagreta","Sin ají","Poco ají","Sin cebolla","Para llevar"];
+let obsOpciones = (() => {
+  try{
+    const arr = JSON.parse(localStorage.getItem(claveObsOpciones) || "null");
+    if(Array.isArray(arr)) return arr.map(x => String(x).trim()).filter(Boolean);
+  }catch(e){}
+  return obsOpcionesPorDefecto.slice();
+})();
+
+function guardarObsOpcionesLocal(){
+  localStorage.setItem(claveObsOpciones, JSON.stringify(obsOpciones));
+}
+
+function textoEsParaLlevar(t){
+  const n = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return /llevar|llevo|delivery|domicilio|take\s*-?\s*away|para\s+envio/.test(n);
+}
+
+function productoEsParaLlevar(p, x){
+  if(!p) return false;
+  return textoEsParaLlevar(p.observacion) || ((x && x.obs) || []).some(textoEsParaLlevar);
+}
+
+/* todo: todo el pedido es para llevar · alguno: hay al menos un producto para llevar · n: unidades para llevar */
+function infoParaLlevar(p){
+  const prods = (p && p.productos) || [];
+  const flags = prods.map(x => productoEsParaLlevar(p, x));
+  const n = prods.reduce((s, x, i) => s + (flags[i] ? (Number(x.cantidad) || 1) : 0), 0);
+  return { todo: prods.length > 0 && flags.every(Boolean), alguno: flags.some(Boolean), n };
+}
+
+function pedidoEsParaLlevar(p){ return infoParaLlevar(p).alguno; }
+
+function textoBadgeParaLlevar(p){
+  const i = infoParaLlevar(p);
+  if(!i.alguno) return "";
+  return i.todo ? `TODO PARA LLEVAR: ${i.n}` : `PRODUCTOS PARA LLEVAR: ${i.n}`;
+}
+
+function obsProductoTxt(x){
+  return (x && Array.isArray(x.obs)) ? x.obs.map(o => String(o).trim()).filter(Boolean).join(", ") : "";
 }
 
 function guardarCategoriasOrdenLocal(){
@@ -2463,7 +2607,7 @@ window.actualizarSugerenciaProductoFila = function(inputEl){
     op.className = "prod-ghost-opcion";
     op.innerHTML = `
       <span><strong>${esc(prod.nombre)}</strong> <span style="color:#64748b;">(${esc(prod.categoria)} · ${dinero(prod.precio)})</span></span>
-      <span class="cliente-ghost-hint">${i === 0 ? "Toca o Tab" : "Toca para elegir"}</span>
+      <span class="cliente-ghost-hint">${i === 0 ? "Toca o Enter" : "Toca para elegir"}</span>
     `;
     op.onclick = () => aplicarProductoSugeridoAFila(fila, prod);
     lista.appendChild(op);
@@ -2486,13 +2630,29 @@ window.manejarTeclaProductoFila = function(e, inputEl){
   const fila = inputEl && inputEl.closest(".producto");
   if(!fila) return;
   const lista = fila.querySelector(".prod-ghost-lista");
-  if(!lista || lista.style.display === "none") return;
   const lower = inputEl.value.trim().toLowerCase();
-  if(!lower) return;
-  const primerMatch = catalogoProductos.find(p => String(p.nombre || "").toLowerCase().includes(lower));
-  if(!primerMatch) return;
+  const hayLista = lista && lista.style.display !== "none" && lower;
+  const primerMatch = hayLista
+    ? catalogoProductos.find(p => String(p.nombre || "").toLowerCase().includes(lower))
+    : null;
 
-  if(e.key === "Tab" || (e.key === "ArrowRight" && inputEl.selectionStart === inputEl.value.length)){
+  if(e.key === "Enter"){
+    e.preventDefault();
+    if(!lower) return;
+    if(primerMatch) aplicarProductoSugeridoAFila(fila, primerMatch);
+    if(e.shiftKey){
+      // Shift+Enter: otro producto
+      agregarFilaProducto();
+      const nombres = [...document.querySelectorAll(".producto .nombre")];
+      const nuevo = nombres[nombres.length - 1];
+      if(nuevo) setTimeout(() => nuevo.focus(), 0);
+      return;
+    }
+    const obs = $("observacion");
+    if(obs) setTimeout(() => obs.focus(), 0);
+    return;
+  }
+  if(primerMatch && e.key === "ArrowRight" && inputEl.selectionStart === inputEl.value.length){
     e.preventDefault();
     aplicarProductoSugeridoAFila(fila, primerMatch);
   }
@@ -3130,7 +3290,7 @@ window.actualizarSugerenciaCliente = function(){
       op.title = "Toca para seleccionar este cliente";
       op.innerHTML = `
         <span class="cliente-ghost-texto">#${numero} · ${esc(actualTrim)}<span style="color:#9ca3af;">${esc(resto)}</span>${extras ? `<span style="color:#9ca3af;font-size:12px;"> (${esc(extras)})</span>` : ""}</span>
-        <span class="cliente-ghost-hint">${idx === 0 ? "Toca o Tab" : "Toca para elegir"}</span>
+        <span class="cliente-ghost-hint">${idx === 0 ? "Toca o Enter" : "Toca para elegir"}</span>
       `;
       op.onclick = () => aceptarSugerenciaCliente(full);
       ghostLista.appendChild(op);
@@ -3155,10 +3315,41 @@ window.aceptarSugerenciaCliente = function(valorElegido){
 };
 
 window.manejarTeclaCliente = function(e){
+  const inp = $("cliente");
+  const alFinal = e.key === "ArrowRight" && inp.selectionStart === inp.value.length;
+  if(e.key === "Enter"){
+    e.preventDefault();
+    if(sugerenciasClienteActual.length) aceptarSugerenciaCliente(sugerenciasClienteActual[0]);
+    if(!inp.value.trim()) return;
+    enfocarNombreProductoFlujo();
+    return;
+  }
   if(!sugerenciasClienteActual.length) return;
-  if(e.key === "Tab" || (e.key === "ArrowRight" && $("cliente").selectionStart === $("cliente").value.length)){
+  if(alFinal){
     e.preventDefault();
     aceptarSugerenciaCliente(sugerenciasClienteActual[0]);
+  }
+};
+
+/* Flujo con Enter: cliente → producto → observaciones → método de pago → guardar */
+function enfocarNombreProductoFlujo(){
+  const nombres = [...document.querySelectorAll(".producto .nombre")];
+  if(!nombres.length){ agregarFilaProducto(); return enfocarNombreProductoFlujo(); }
+  const vacio = nombres.find(n => !n.value.trim());
+  const destino = vacio || nombres[nombres.length - 1];
+  setTimeout(() => { destino.focus(); destino.select && destino.select(); }, 0);
+}
+
+window.manejarEnterObservacion = function(e){
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  if(!document.querySelector(".pago-item")) agregarFilaPago("Efectivo", "");
+  const montos = [...document.querySelectorAll(".pago-item .pago-con")];
+  const destino = montos[0];
+  if(destino){
+    const sec = $("seccionMetodosPago");
+    if(sec && sec.scrollIntoView) sec.scrollIntoView({ behavior:"smooth", block:"center" });
+    destino.focus();
   }
 };
 
@@ -3469,6 +3660,7 @@ function fusionarDatosRemotos(localDatos, remoteDatos){
       merged[f] = {
         pedidos: Array.isArray(remDia.pedidos) ? remDia.pedidos : [],
         cerrado: Boolean(remDia.cerrado),
+        reabierto: !remDia.cerrado && Boolean(remDia.reabierto),
         responsables: Array.isArray(remDia.responsables) ? Array.from(new Set(remDia.responsables)) : [],
         registroUsuariosDia: Array.isArray(remDia.registroUsuariosDia) ? remDia.registroUsuariosDia : [],
         registroUsuariosEliminados: Array.isArray(remDia.registroUsuariosEliminados) ? remDia.registroUsuariosEliminados : []
@@ -3543,6 +3735,7 @@ function fusionarDatosRemotos(localDatos, remoteDatos){
     merged[f] = {
       pedidos: Array.from(pedidosMap.values()).sort((a, b) => (a.id || 0) - (b.id || 0)),
       cerrado: Boolean(locDia.cerrado || remDia.cerrado),
+      reabierto: !(locDia.cerrado || remDia.cerrado) && Boolean(locDia.reabierto || remDia.reabierto),
       responsables: Array.from(respMap.values()),
       responsablesQuitados: Array.from(quitadosSet),
       registroUsuariosDia: Array.from(regsMap.values()),
@@ -3589,6 +3782,7 @@ async function guardarDatos(clavesBorradasFirestore = []){
   localStorage.setItem(clave, JSON.stringify(datos));
   guardarPapeleraLocal();
   guardarCatalogoLocal();
+  guardarObsOpcionesLocal();
   guardarCategoriasOrdenLocal();
   guardarUsuariosDB();
   if(docRef){
@@ -3612,6 +3806,7 @@ async function guardarDatos(clavesBorradasFirestore = []){
         usuariosDB,
         clientesDB,
         catalogoProductos,
+        obsOpciones,
         categoriasOrden,
         semaforoMinTV,
         actualizadoEn: ultimaModificacionLocalMs
@@ -3708,6 +3903,10 @@ if(docRef){
     if(Array.isArray(remote.catalogoProductos)){
       catalogoProductos = remote.catalogoProductos;
       guardarCatalogoLocal();
+    }
+    if(Array.isArray(remote.obsOpciones)){
+      obsOpciones = remote.obsOpciones.map(x => String(x).trim()).filter(Boolean);
+      guardarObsOpcionesLocal();
     }
     if(Array.isArray(remote.categoriasOrden) && remote.categoriasOrden.length){
       categoriasOrden = remote.categoriasOrden;
@@ -4413,7 +4612,7 @@ function renderModoTV(){
     const horaEntradaTxt = formatearHoraIngreso(p.creadoEnMs || p.id);
     const itemsOrdenadosTV = ordenarProductosPorComanda(p.productos || []);
     const itemsHtml = itemsOrdenadosTV.map(x =>
-      `<div>${x.cantidad} × ${esc(x.nombre)} (${esc(x.categoria)})</div>`
+      `<div>${x.cantidad} × ${esc(x.nombre)} (${esc(x.categoria)})${obsProductoTxt(x) ? `<div class="tv-item-obs">↳ ${esc(obsProductoTxt(x))}</div>` : ""}</div>`
     ).join("");
 
     return `
@@ -4801,14 +5000,359 @@ window.editarResponsablesManual = function(){
   }
 };
 
-window.agregarFilaProducto = function(nombre="", categoria="", cantidad=1, precio=""){
+/* ===== OBSERVACIONES POR PRODUCTO: chips, ventana de opciones y arrastre ===== */
+let obsPopupEstado = null;
+
+function renderChipsObsFila(fila){
+  const cont = fila && fila.querySelector(".obs-chips");
+  if(!cont) return;
+  const lista = Array.isArray(fila._obs) ? fila._obs : (fila._obs = []);
+  cont.innerHTML = "";
+  lista.forEach((txt, i) => {
+    const chip = document.createElement("span");
+    chip.className = "obs-chip";
+    chip.dataset.idx = String(i);
+    chip.title = "Arrastra para cambiar la posición";
+    chip.innerHTML = `<span class="obs-chip-grip">⋮⋮</span><span class="obs-chip-txt"></span><button type="button" class="obs-chip-x" title="Quitar">✕</button>`;
+    chip.querySelector(".obs-chip-txt").textContent = txt;
+    chip.querySelector(".obs-chip-x").addEventListener("click", ev => {
+      ev.stopPropagation();
+      fila._obs.splice(i, 1);
+      renderChipsObsFila(fila);
+    });
+    chip.addEventListener("pointerdown", ev => iniciarArrastreChipObs(ev, fila, chip));
+    cont.appendChild(chip);
+  });
+}
+
+function iniciarArrastreChipObs(ev, fila, chip){
+  if(ev.button !== undefined && ev.button !== 0) return;
+  if(ev.target.closest && ev.target.closest(".obs-chip-x")) return;
+  const cont = chip.parentElement;
+  const x0 = ev.clientX, y0 = ev.clientY;
+  let arrastrando = false;
+
+  const mover = e => {
+    if(!arrastrando){
+      if(Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) < 6) return;
+      arrastrando = true;
+      chip.classList.add("obs-chip-drag");
+    }
+    e.preventDefault();
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const otro = el && el.closest ? el.closest(".obs-chip") : null;
+    if(otro && otro !== chip && otro.parentElement === cont){
+      const r = otro.getBoundingClientRect();
+      const despues = e.clientX > r.left + r.width / 2;
+      cont.insertBefore(chip, despues ? otro.nextSibling : otro);
+    }
+  };
+  const fin = () => {
+    document.removeEventListener("pointermove", mover);
+    document.removeEventListener("pointerup", fin);
+    document.removeEventListener("pointercancel", fin);
+    if(!arrastrando) return;
+    const nuevo = [...cont.children].map(c => fila._obs[Number(c.dataset.idx)]).filter(v => v !== undefined);
+    fila._obs = nuevo;
+    renderChipsObsFila(fila);
+  };
+  document.addEventListener("pointermove", mover, { passive:false });
+  document.addEventListener("pointerup", fin);
+  document.addEventListener("pointercancel", fin);
+}
+
+function guardarObsOpciones(){
+  guardarObsOpcionesLocal();
+  try{ guardarDatos(); }catch(e){}
+}
+
+window.cerrarPopupObs = function(){
+  const p = $("obsPopup");
+  if(p) p.remove();
+  document.removeEventListener("mousedown", cerrarPopupObsFuera, true);
+  document.removeEventListener("touchstart", cerrarPopupObsFuera, true);
+  window.removeEventListener("scroll", reposicionarPopupObs, true);
+  window.removeEventListener("resize", reposicionarPopupObs);
+  obsPopupEstado = null;
+};
+
+function cerrarPopupObsFuera(e){
+  const p = $("obsPopup");
+  if(!p) return;
+  if(p.contains(e.target)) return;
+  if(e.target.closest && e.target.closest(".btn-obs")) return;
+  cerrarPopupObs();
+}
+
+function reposicionarPopupObs(){
+  const p = $("obsPopup");
+  if(!p || !obsPopupEstado) return;
+  const btn = obsPopupEstado.fila.querySelector(".btn-obs");
+  if(!btn) return cerrarPopupObs();
+  const r = btn.getBoundingClientRect();
+  const ancho = p.offsetWidth, alto = p.offsetHeight;
+  let left = r.right - ancho;
+  if(left < 8) left = 8;
+  if(left + ancho > window.innerWidth - 8) left = Math.max(8, window.innerWidth - ancho - 8);
+  let top = r.bottom + 6;
+  if(top + alto > window.innerHeight - 8){
+    const arriba = r.top - alto - 6;
+    top = arriba >= 8 ? arriba : Math.max(8, window.innerHeight - alto - 8);
+  }
+  p.style.left = left + "px";
+  p.style.top = top + "px";
+}
+
+function renderListaObsPopup(){
+  const st = obsPopupEstado;
+  const cont = $("obsPopupLista");
+  if(!st || !cont) return;
+  if(!obsOpciones.length){
+    cont.innerHTML = `<div class="muted" style="padding:6px;font-size:12px">No hay opciones. Escribe una abajo y pulsa Enter.</div>`;
+    return;
+  }
+  if(st.foco >= obsOpciones.length) st.foco = obsOpciones.length - 1;
+  if(st.foco < 0) st.foco = 0;
+  cont.innerHTML = "";
+  obsOpciones.forEach((txt, i) => {
+    const marcado = st.sel.includes(txt);
+    const el = document.createElement("div");
+    el.className = "obs-btn-op" + (marcado ? " sel" : "") + (i === st.foco ? " foco" : "");
+    el.dataset.i = String(i);
+    if(st.editando === i){
+      el.style.cursor = "default";
+      el.innerHTML = `<input class="obs-op-input" maxlength="60"><button type="button" tabindex="-1" class="obs-op-guardar" title="Guardar">✓</button>`;
+      const inp = el.querySelector("input");
+      inp.value = txt;
+      const guardar = () => {
+        const nuevo = inp.value.trim();
+        if(nuevo && nuevo !== txt && !obsOpciones.some((o, k) => k !== i && o.toLowerCase() === nuevo.toLowerCase())){
+          obsOpciones[i] = nuevo;
+          st.sel = st.sel.map(s => s === txt ? nuevo : s);
+          guardarObsOpciones();
+        }
+        st.editando = -1;
+        renderListaObsPopup();
+        $("obsPopupLista").focus();
+      };
+      inp.addEventListener("keydown", e => {
+        e.stopPropagation();
+        if(e.key === "Enter"){ e.preventDefault(); guardar(); }
+        if(e.key === "Escape"){ e.preventDefault(); st.editando = -1; renderListaObsPopup(); $("obsPopupLista").focus(); }
+      });
+      el.querySelector(".obs-op-guardar").addEventListener("click", e => { e.stopPropagation(); guardar(); });
+      cont.appendChild(el);
+      setTimeout(() => { inp.focus(); inp.select(); }, 0);
+      return;
+    }
+    el.title = "Clic para marcar · arrastra para cambiar el orden";
+    el.innerHTML = `<span class="obs-btn-check">${marcado ? "✓" : ""}</span><span class="obs-op-txt"></span>` +
+      (st.modoEditar ? `<button type="button" tabindex="-1" class="obs-op-edit" title="Editar">✏️</button><button type="button" tabindex="-1" class="obs-op-del" title="Eliminar de la lista">✕</button>` : "");
+    el.querySelector(".obs-op-txt").textContent = txt;
+    el.addEventListener("click", () => {
+      if(st.noClick) return;
+      st.foco = i;
+      alternarObsPopup(i);
+    });
+    el.addEventListener("pointerdown", ev => iniciarArrastreOpcionObs(ev, el));
+    const be = el.querySelector(".obs-op-edit");
+    if(be) be.addEventListener("click", e => { e.stopPropagation(); st.editando = i; st.foco = i; renderListaObsPopup(); });
+    const bd = el.querySelector(".obs-op-del");
+    if(bd) bd.addEventListener("click", e => {
+      e.stopPropagation();
+      obsOpciones.splice(i, 1);
+      st.sel = st.sel.filter(s => s !== txt);
+      guardarObsOpciones();
+      renderListaObsPopup();
+    });
+    cont.appendChild(el);
+  });
+}
+
+function iniciarArrastreOpcionObs(ev, el){
+  if(ev.button !== undefined && ev.button !== 0) return;
+  if(ev.target.closest && ev.target.closest("button,input")) return;
+  const st = obsPopupEstado;
+  if(!st) return;
+  const cont = el.parentElement;
+  const x0 = ev.clientX, y0 = ev.clientY;
+  let arrastrando = false;
+
+  const mover = e => {
+    if(!arrastrando){
+      if(Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) < 6) return;
+      arrastrando = true;
+      el.classList.add("arrastrando");
+    }
+    e.preventDefault();
+    const bajo = document.elementFromPoint(e.clientX, e.clientY);
+    const otro = bajo && bajo.closest ? bajo.closest(".obs-btn-op") : null;
+    if(otro && otro !== el && otro.parentElement === cont){
+      const r = otro.getBoundingClientRect();
+      const despues = e.clientX > r.left + r.width / 2;
+      cont.insertBefore(el, despues ? otro.nextSibling : otro);
+    }
+  };
+  const fin = () => {
+    document.removeEventListener("pointermove", mover);
+    document.removeEventListener("pointerup", fin);
+    document.removeEventListener("pointercancel", fin);
+    if(!arrastrando) return;
+    const movido = obsOpciones[Number(el.dataset.i)];
+    const nuevoOrden = [...cont.children].map(c => obsOpciones[Number(c.dataset.i)]).filter(v => v !== undefined);
+    if(nuevoOrden.length === obsOpciones.length) obsOpciones = nuevoOrden;
+    st.foco = Math.max(0, obsOpciones.indexOf(movido));
+    guardarObsOpciones();
+    st.noClick = true;
+    setTimeout(() => { if(obsPopupEstado) obsPopupEstado.noClick = false; }, 80);
+    renderListaObsPopup();
+  };
+  document.addEventListener("pointermove", mover, { passive:false });
+  document.addEventListener("pointerup", fin);
+  document.addEventListener("pointercancel", fin);
+}
+
+function alternarObsPopup(i){
+  const st = obsPopupEstado;
+  if(!st || !obsOpciones[i]) return;
+  const txt = obsOpciones[i];
+  const pos = st.sel.indexOf(txt);
+  if(pos >= 0) st.sel.splice(pos, 1); else st.sel.push(txt);
+  renderListaObsPopup();
+}
+
+function aplicarObsPopup(){
+  const st = obsPopupEstado;
+  if(!st) return;
+  const esp = $("obsPopupEspecifico");
+  const txtEsp = esp ? esp.value.trim().replace(/\s+/g, " ") : "";
+  const lista = st.sel.slice();
+  if(txtEsp && !lista.some(o => o.toLowerCase() === txtEsp.toLowerCase())) lista.push(txtEsp);
+  st.fila._obs = lista;
+  renderChipsObsFila(st.fila);
+  cerrarPopupObs();
+}
+
+function agregarOpcionObsDesdeInput(){
+  const st = obsPopupEstado;
+  const inp = $("obsPopupNueva");
+  if(!st || !inp) return false;
+  const txt = inp.value.trim();
+  if(!txt) return false;
+  let existente = obsOpciones.find(o => o.toLowerCase() === txt.toLowerCase());
+  if(!existente){
+    obsOpciones.push(txt);
+    existente = txt;
+    guardarObsOpciones();
+  }
+  if(!st.sel.includes(existente)) st.sel.push(existente);
+  st.foco = obsOpciones.indexOf(existente);
+  inp.value = "";
+  renderListaObsPopup();
+  return true;
+}
+
+window.abrirPopupObs = function(btn){
+  const fila = btn && btn.closest(".producto");
+  if(!fila) return;
+  const eraEstaFila = obsPopupEstado && obsPopupEstado.fila === fila;
+  cerrarPopupObs();
+  if(eraEstaFila) return;
+
+  // Las obs ya puestas que no estén en la lista son textos específicos de este producto:
+  // se muestran en el cuadro de texto (no se añaden a la lista global)
+  const obsActuales = (fila._obs || []).slice();
+  const enLista = o => obsOpciones.some(x => x.toLowerCase() === o.toLowerCase());
+  const selInicial = obsActuales.filter(enLista);
+  const especificoInicial = obsActuales.filter(o => !enLista(o)).join(", ");
+
+  obsPopupEstado = { fila, sel: selInicial, foco: 0, editando: -1, modoEditar: false, noClick: false };
+  const pop = document.createElement("div");
+  pop.id = "obsPopup";
+  pop.className = "obs-popup no-print";
+  pop.innerHTML = `
+    <div class="obs-popup-head"><strong>📝 Observaciones</strong><button type="button" class="obs-popup-editar" title="Editar o eliminar opciones">✏️ Editar</button><button type="button" class="obs-popup-cerrar" title="Cerrar (Esc)">✕</button></div>
+    <div class="obs-popup-lista" id="obsPopupLista" tabindex="0"></div>
+    <div class="obs-popup-nueva">
+      <input id="obsPopupNueva" maxlength="60" placeholder="Nueva opción (Enter para añadir)" autocomplete="off">
+      <button type="button" class="gray obs-btn-add" title="Añadir a la lista">＋</button>
+    </div>
+    <div class="obs-popup-especifico">
+      <label for="obsPopupEspecifico">✍️ Algo específico (solo para este producto)</label>
+      <input id="obsPopupEspecifico" maxlength="120" placeholder="Ej: sin cebolla en la mitad, bien cocido… (Enter coloca)" autocomplete="off">
+    </div>
+    <div class="obs-popup-pie">
+      <span class="obs-popup-ayuda">Clic marca · arrastra ordena · Enter coloca</span>
+      <button type="button" class="green obs-btn-ok">✓ Colocar</button>
+    </div>`;
+  document.body.appendChild(pop);
+  renderListaObsPopup();
+  reposicionarPopupObs();
+
+  pop.querySelector(".obs-popup-cerrar").addEventListener("click", cerrarPopupObs);
+  const btnEditar = pop.querySelector(".obs-popup-editar");
+  btnEditar.addEventListener("click", () => {
+    const st = obsPopupEstado;
+    if(!st) return;
+    st.modoEditar = !st.modoEditar;
+    st.editando = -1;
+    btnEditar.classList.toggle("activo", st.modoEditar);
+    btnEditar.textContent = st.modoEditar ? "✓ Listo" : "✏️ Editar";
+    renderListaObsPopup();
+  });
+  pop.querySelector(".obs-btn-ok").addEventListener("click", aplicarObsPopup);
+  pop.querySelector(".obs-btn-add").addEventListener("click", agregarOpcionObsDesdeInput);
+  $("obsPopupNueva").addEventListener("keydown", e => {
+    e.stopPropagation();
+    if(e.key === "Enter"){
+      e.preventDefault();
+      if(!agregarOpcionObsDesdeInput()) aplicarObsPopup();
+    } else if(e.key === "Escape"){
+      e.preventDefault();
+      cerrarPopupObs();
+    } else if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault();
+      $("obsPopupLista").focus();
+    }
+  });
+  const inpEsp = $("obsPopupEspecifico");
+  inpEsp.value = especificoInicial;
+  inpEsp.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if(e.key === "Enter"){ e.preventDefault(); aplicarObsPopup(); }
+    else if(e.key === "Escape"){ e.preventDefault(); cerrarPopupObs(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); $("obsPopupNueva").focus(); }
+    else if(e.key === "ArrowDown"){ e.preventDefault(); $("obsPopupLista").focus(); }
+  });
+  pop.addEventListener("keydown", e => {
+    const st = obsPopupEstado;
+    if(!st || e.target.tagName === "INPUT") return;
+    if(e.key === "Escape"){ e.preventDefault(); cerrarPopupObs(); }
+    else if(e.key === "ArrowDown" || e.key === "ArrowRight"){ e.preventDefault(); st.foco = Math.min(obsOpciones.length - 1, st.foco + 1); renderListaObsPopup(); }
+    else if(e.key === "ArrowUp" || e.key === "ArrowLeft"){ e.preventDefault(); st.foco = Math.max(0, st.foco - 1); renderListaObsPopup(); }
+    else if(e.key === " " && e.target.tagName !== "BUTTON"){ e.preventDefault(); alternarObsPopup(st.foco); }
+    else if(e.key === "Enter" && e.target.tagName !== "BUTTON"){ e.preventDefault(); aplicarObsPopup(); }
+  });
+
+  document.addEventListener("mousedown", cerrarPopupObsFuera, true);
+  document.addEventListener("touchstart", cerrarPopupObsFuera, true);
+  window.addEventListener("scroll", reposicionarPopupObs, true);
+  window.addEventListener("resize", reposicionarPopupObs);
+  $("obsPopupLista").focus();
+};
+
+window.agregarFilaProducto = function(nombre="", categoria="", cantidad=1, precio="", obs=[]){
   const catElegida = categoria || categoriasOrden[0] || "Entrada";
   const div = document.createElement("div");
   div.className = "row producto";
   div.innerHTML = `
     <div>
       <label>Producto</label>
-      <input class="nombre" value="${esc(nombre)}" placeholder="Nombre del producto" autocomplete="off" oninput="calcularVueltoEnVivo(); actualizarSugerenciaProductoFila(this);" onkeydown="manejarTeclaProductoFila(event, this)">
+      <div class="prod-nombre-wrap">
+        <input class="nombre" value="${esc(nombre)}" placeholder="Nombre del producto" autocomplete="off" oninput="calcularVueltoEnVivo(); actualizarSugerenciaProductoFila(this);" onkeydown="manejarTeclaProductoFila(event, this)">
+        <button type="button" class="btn-obs" title="Observaciones (con limón, sin sal, vinagreta…)" onclick="abrirPopupObs(this)">📝 Obs ▾</button>
+      </div>
+      <div class="obs-chips"></div>
       <div class="prod-ghost-lista"></div>
     </div>
     <div><label>Categoría</label>
@@ -4816,8 +5360,10 @@ window.agregarFilaProducto = function(nombre="", categoria="", cantidad=1, preci
     </div>
     <div><label>Cantidad</label><input class="cantidad" type="number" inputmode="numeric" min="1" value="${cantidad}" oninput="calcularVueltoEnVivo()"></div>
     <div><label>Precio unit.</label><input class="precio" type="number" inputmode="decimal" min="0" step=".01" value="${precio}" placeholder="0.00" oninput="calcularVueltoEnVivo()"></div>
-    <div><button class="red" style="margin-top:24px" onclick="this.closest('.producto').remove(); calcularVueltoEnVivo();">Quitar</button></div>
+    <div><button class="red" style="margin-top:24px" onclick="cerrarPopupObs(); this.closest('.producto').remove(); calcularVueltoEnVivo();">Quitar</button></div>
   `;
+  div._obs = Array.isArray(obs) ? obs.map(o => String(o).trim()).filter(Boolean) : [];
+  renderChipsObsFila(div);
   $("productos").appendChild(div);
   calcularVueltoEnVivo();
 };
@@ -4830,13 +5376,20 @@ function manejarEnterEnMontoPago(e, inputEl){
   const estados = obtenerEstadoMontosPago();
   if(estados.totalPedido <= 0) return;
 
+  const montoVacio = !String(inputEl.value || "").trim() || Number(inputEl.value) === 0;
+  if(montoVacio){
+    // Aún no paga: Enter sobre el monto vacío guarda el pedido (queda con deuda)
+    guardarPedido().then(ok => { if(ok && $("cliente")) $("cliente").focus(); });
+    return;
+  }
+
   if(estados.totalPagado < estados.totalPedido){
     agregarFilaPago("Efectivo", "");
     const montos = [...document.querySelectorAll(".pago-item .pago-con")];
     const ultimo = montos[montos.length - 1];
     if(ultimo) ultimo.focus();
-  } else if(Math.abs(estados.totalPagado - estados.totalPedido) < 0.0001){
-    guardarPedido();
+  } else {
+    guardarPedido().then(ok => { if(ok && $("cliente")) $("cliente").focus(); });
   }
 }
 
@@ -4921,11 +5474,18 @@ window.guardarPedido = async function(){
     return false;
   }
 
-  const cliente = (($("cliente") && $("cliente").value) || "").trim();
+  let cliente = (($("cliente") && $("cliente").value) || "").trim();
+  // Sin nombre: se usa el número de pedido (editable luego desde "Editar")
+  let clienteAutomatico = false;
   if(!cliente){
-    alert("Escribe el nombre del cliente.");
-    if($("cliente")) $("cliente").focus();
-    return false;
+    const listaPed = Array.isArray(d.pedidos) ? d.pedidos : [];
+    let nroPed = listaPed.length + 1;
+    if(editandoId !== null){
+      const pos = listaPed.findIndex(x => x.id === editandoId);
+      if(pos >= 0) nroPed = pos + 1;
+    }
+    cliente = "Pedido #" + nroPed;
+    clienteAutomatico = true;
   }
 
   const filasProd = [...document.querySelectorAll(".producto")];
@@ -4941,7 +5501,8 @@ window.guardarPedido = async function(){
       return false;
     }
     const subtotal = Number((cantidad * precio).toFixed(2));
-    productosRaw.push({ nombre, categoria, cantidad, precio, subtotal });
+    const obs = Array.isArray(f._obs) ? f._obs.map(o => String(o).trim()).filter(Boolean) : [];
+    productosRaw.push({ nombre, categoria, cantidad, precio, subtotal, obs });
   }
 
   if(!productosRaw.length){
@@ -4967,7 +5528,7 @@ window.guardarPedido = async function(){
     });
   });
 
-  registrarClienteSiNoExiste(cliente);
+  if(!clienteAutomatico) registrarClienteSiNoExiste(cliente);
 
   const observacion = (($("observacion") && $("observacion").value) || "").trim();
   const editadoPor = usuarioActual ? String(usuarioActual).toUpperCase() : "SISTEMA";
@@ -5029,6 +5590,465 @@ window.guardarPedido = async function(){
   return true;
 };
 
+/* ===== VOZ-PARSER-INICIO ===== */
+function vozNorm(t){ return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function vozStem(t){ t = vozNorm(t); return t.length > 3 && t.endsWith("s") ? t.slice(0, -1) : t; }
+function vozLev(a, b){
+  const m = a.length, n = b.length;
+  const d = Array.from({length: m + 1}, (_, i) => [i, ...new Array(n).fill(0)]);
+  for(let j = 1; j <= n; j++) d[0][j] = j;
+  for(let i = 1; i <= m; i++) for(let j = 1; j <= n; j++){
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  }
+  return d[m][n];
+}
+function vozIgual(a, b){
+  a = vozStem(a); b = vozStem(b);
+  if(a === b) return true;
+  if(a.length >= 5 && b.length >= 5 && Math.abs(a.length - b.length) <= 1) return vozLev(a, b) <= 1;
+  return false;
+}
+const VOZ_UNI = new Map(Object.entries({cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29}));
+const VOZ_DEC = new Map(Object.entries({treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90}));
+const VOZ_CEN = new Map(Object.entries({cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900}));
+/* Devuelve {valor, n} si en la posición i empieza un número (dígitos o palabras), si no null */
+function vozNumero(toks, i){
+  const t = toks[i];
+  if(t === undefined) return null;
+  if(/^\d+([.,]\d+)?$/.test(t)) return { valor: parseFloat(t.replace(",", ".")), n: 1 };
+  let j = i, val = 0, ok = false;
+  if(VOZ_CEN.has(toks[j])){ val += VOZ_CEN.get(toks[j]); j++; ok = true; }
+  if(VOZ_DEC.has(toks[j])){
+    val += VOZ_DEC.get(toks[j]); j++; ok = true;
+    if(toks[j] === "y" && VOZ_UNI.has(toks[j+1]) && VOZ_UNI.get(toks[j+1]) > 0 && VOZ_UNI.get(toks[j+1]) < 10){ val += VOZ_UNI.get(toks[j+1]); j += 2; }
+  } else if(VOZ_UNI.has(toks[j])){
+    val += VOZ_UNI.get(toks[j]); j++; ok = true;
+  }
+  return ok ? { valor: val, n: j - i } : null;
+}
+
+const VOZ_CONT = new Set(["plato","platos","porcion","porciones","orden","ordenes","vaso","vasos","botella","botellas","jarra","jarras","tazon","tazones","copa","copas","presa","presas","unidad","unidades","racion","raciones","combo","combos"]);
+const VOZ_STOPW = new Set(["de","del","la","el","los","las","con","a","al","en","y","e","un","una","unos","unas","lo","mas","tambien","pero","que"]);
+const VOZ_LEADS = new Set(["sin","con","poco","poca","bien","extra","mucho","mucha","bastante","doble","para","al","a","no","grande","pequeno","chico","mediano","normal","light","tibio","frio","fria","caliente","helado","fria","solo","sola","aparte","separado","separada","bajo","baja","mas","menos"]);
+const VOZ_METODOS = new Map(Object.entries({efectivo:"Efectivo",yape:"Yape",plin:"Plin",tarjeta:"Tarjeta",transferencia:"Transferencia",deposito:"Transferencia"}));
+const VOZ_IGNORAR = new Set(["pues","este","eh","ehh","bueno","ok","okay","senor","senora","joven","amigo","hoy","ahora","ya","pedido","orden","cliente","nuevo","nueva","favor","entonces","y","mas","tambien","un","una","con","de","la","el","para","por","que","es","son","va","vamos","seria","sera","dame","deme","quiero","quiere","quieren","quisiera","pon","ponme","anota","apunta","registra"]);
+const VOZ_FRASES = [["eso","es","todo"],["nada","mas"],["es","todo"],["por","favor"],["ya","esta"],["nuevo","pedido"],["pedido","nuevo"],["gracias"],["listo"],["guardar"],["guardalo"],["guarda"],["registrar"],["registralo"],["registra"],["registrame"],["anota"],["anotame"],["anotalo"],["apunta"],["apuntame"],["quiero"],["quisiera"],["ponme"],["hola"],["buenas"],["buenos","dias"],["buenas","tardes"],["buenas","noches"],["agrega"],["agregame"],["dame"],["deme"]];
+const VOZ_CAPITAL = s => s.charAt(0).toUpperCase() + s.slice(1);
+const VOZ_TITULO = s => s.split(" ").map(w => VOZ_CAPITAL(w.toLowerCase())).join(" ");
+
+function vozParsear(texto){
+  const limpio = String(texto || "").replace(/\bS\/\.?\s*/gi, "").replace(/[,;.]+(?!\d)/g, " , ").replace(/\s+/g, " ").trim();
+  const o = limpio ? limpio.split(" ") : [];
+  const n = o.map(vozNorm);
+  const N = n.length;
+  const usado = new Array(N).fill(false);
+  const marcar = (a, b) => { for(let k = Math.max(0, a); k <= b && k < N; k++) usado[k] = true; };
+  const avisos = [];
+  const esNum = i => vozNumero(n, i);
+  /* "un/una/uno" cuentan como cantidad solo si empiezan una frase */
+  const esCantidad = i => {
+    const r = esNum(i);
+    if(!r) return null;
+    if(r.valor === 1 && r.n === 1 && /^(un|una|uno)$/.test(n[i])){
+      const prev = i === 0 ? null : n[i-1];
+      if(!(prev === null || prev === "," || prev === "y" || prev === "mas" || prev === "tambien" || prev === "otro" || prev === "otra" || usado[i-1])) return null;
+    }
+    return r;
+  };
+
+  // 0) Muletillas y frases de relleno
+  VOZ_FRASES.slice().sort((a, b) => b.length - a.length).forEach(fr => {
+    for(let i = 0; i + fr.length <= N; i++){
+      if(fr.every((w, k) => !usado[i+k] && n[i+k] === w)) marcar(i, i + fr.length - 1);
+    }
+  });
+
+  // 1) Observación general
+  let observacion = "";
+  const esTrigPago = t => /^(pag\w*|cancel\w*|yape\w*|plin|tarjeta|transferencia|deposito|efectivo|debe|fiado)$/.test(t);
+  const iObs = n.findIndex((t, i) => !usado[i] && /^(observacion|observaciones|nota|comentario)$/.test(t));
+  if(iObs >= 0){
+    let fin = N - 1;
+    for(let i = iObs + 1; i < N; i++){ if(!usado[i] && esTrigPago(n[i])){ fin = i - 1; break; } }
+    const partes = [];
+    for(let i = iObs + 1; i <= fin; i++){ if(!usado[i] && n[i] !== ",") partes.push(o[i]); }
+    observacion = VOZ_CAPITAL(partes.join(" "));
+    marcar(iObs, fin);
+  }
+
+  // 2) Pago (al final del pedido)
+  let noPago = false;
+  const entradasPago = [];
+  const iPago = n.findIndex((t, i) => !usado[i] && esTrigPago(t));
+  if(iPago >= 0){
+    const cola = [];
+    for(let i = iPago; i < N; i++) if(!usado[i]) cola.push(i);
+    const negado = (iPago > 0 && n[iPago-1] === "no") || cola.some(i => /^(debe|fiado|despues|luego|manana|tarde)$/.test(n[i]));
+    if(negado){
+      noPago = true;
+    } else {
+      let pend = null;
+      for(let c = 0; c < cola.length; c++){
+        const i = cola[c];
+        const num = esNum(i);
+        if(num){
+          const ult = entradasPago[entradasPago.length - 1];
+          if(ult && ult.monto == null) ult.monto = num.valor; else pend = num.valor;
+          c += num.n - 1;
+          continue;
+        }
+        if(VOZ_METODOS.has(n[i])){ entradasPago.push({ metodo: VOZ_METODOS.get(n[i]), monto: pend }); pend = null; }
+      }
+      if(pend != null) entradasPago.push({ metodo: "Efectivo", monto: pend });
+    }
+    if(iPago > 0 && n[iPago-1] === "no") usado[iPago-1] = true;
+    cola.forEach(i => { usado[i] = true; });
+  }
+
+  // 3) "Todo para llevar"
+  let todoLlevar = false;
+  for(let i = 0; i + 2 < N; i++){
+    if(!usado[i] && (n[i] === "todo" || n[i] === "pedido") && n[i+1] === "para" && n[i+2] === "llevar"){ todoLlevar = true; marcar(i, i + 2); }
+  }
+
+  // 4) Productos del catálogo (nombre completo)
+  const cat = (typeof catalogoProductos !== "undefined" ? catalogoProductos : [])
+    .filter(p => p && p.nombre)
+    .map(p => {
+      const toks = vozNorm(p.nombre).split(/[^a-z0-9]+/).filter(Boolean);
+      return { p, toks, firstSig: toks.find(t => !VOZ_STOPW.has(t)) || toks[0] };
+    }).filter(c => c.toks.length);
+  const matches = [];
+  cat.slice().sort((a, b) => b.toks.length - a.toks.length).forEach(c => {
+    const L = c.toks.length;
+    for(let i = 0; i + L <= N; i++){
+      let ok = true;
+      for(let k = 0; k < L; k++){ if(usado[i+k] || !vozIgual(n[i+k], c.toks[k])){ ok = false; break; } }
+      if(ok){ marcar(i, i + L - 1); matches.push({ ini: i, fin: i + L - 1, c }); i += L - 1; }
+    }
+  });
+
+  // 5) Cliente
+  let cliente = "";
+  {
+    let iC = -1, salto = 1;
+    for(let i = 0; i < N && iC < 0; i++){
+      if(usado[i]) continue;
+      if(n[i] === "cliente" || n[i] === "clienta" || n[i] === "nombre"){ iC = i; salto = 1; }
+      else if(n[i] === "a" && n[i+1] === "nombre" && n[i+2] === "de"){ iC = i; salto = 3; }
+      else if(n[i] === "pedido" && n[i+1] === "para" && n[i+2] !== "llevar"){ iC = i; salto = 2; }
+    }
+    if(iC >= 0){
+      const STOPC = new Set(["pedido","quiero","quiere","quieren","ponme","pon","anota","registra","para","con","y","mas","que","lleva","llevar","desea","pide","tambien","agrega","dame","deme","sin","paga","pago"]);
+      const palabras = [];
+      let j = iC + salto;
+      while(j < N && palabras.length < 4){
+        if(usado[j] || n[j] === "," || esNum(j) || STOPC.has(n[j])) break;
+        palabras.push(o[j]); j++;
+      }
+      if(palabras.length){
+        marcar(iC, j - 1);
+        cliente = VOZ_TITULO(palabras.join(" "));
+        if(typeof clientesDB !== "undefined" && Array.isArray(clientesDB)){
+          const clave = claveClienteSinTildesCase(cliente);
+          let hit = clientesDB.find(c => claveClienteSinTildesCase(nombreCompletoCliente(c)) === clave);
+          if(!hit){
+            const cand = clientesDB.filter(c => claveClienteSinTildesCase(nombreCompletoCliente(c)).startsWith(clave + " "));
+            if(cand.length === 1) hit = cand[0];
+          }
+          if(hit) cliente = nombreCompletoCliente(hit);
+        }
+      }
+    }
+  }
+
+  // 6) Producto del catálogo dicho de forma corta (solo si es único: "ceviche" -> "Ceviche mixto")
+  const terminaNumeroEn = i => {  // inicio del número que termina justo antes de i, o -1
+    for(let s = Math.max(0, i - 3); s < i; s++){
+      if(usado[s]) continue;
+      const r = esNum(s);
+      if(r && s + r.n === i) return s;
+    }
+    return -1;
+  };
+  const ELEG = new Set(["y","mas","tambien","otro","otra","de"]);
+  for(let i = 0; i < N; i++){
+    if(usado[i]) continue;
+    const t = n[i];
+    if(t === "," || VOZ_STOPW.has(t) || VOZ_LEADS.has(t) || VOZ_CONT.has(t) || esNum(i)) continue;
+    const prev = i === 0 ? null : n[i-1];
+    const eleg = prev === null || prev === "," || ELEG.has(prev) || VOZ_CONT.has(prev) || terminaNumeroEn(i) >= 0;
+    if(!eleg) continue;
+    const cands = cat.filter(c => vozIgual(t, c.firstSig));
+    if(cands.length === 1){
+      marcar(i, i); matches.push({ ini: i, fin: i, c: cands[0] });
+    } else if(cands.length > 1){
+      marcar(i, i); matches.push({ ini: i, fin: i, c: null, texto: o[i] });
+      avisos.push(`«${o[i]}» puede ser: ${cands.map(x => x.p.nombre).join(" / ")}`);
+    }
+  }
+
+  // 7) Cantidad de cada producto
+  matches.sort((a, b) => a.ini - b.ini);
+  matches.forEach(m => {
+    let q = m.ini - 1;
+    if(q >= 0 && !usado[q] && n[q] === "de") q--;
+    if(q >= 0 && !usado[q] && VOZ_CONT.has(n[q])) q--;
+    m.cant = 1; m.qIni = m.ini;
+    for(let s = Math.max(0, q - 3); s <= q; s++){
+      if(usado[s]) continue;
+      const r = esCantidad(s);
+      if(r && s + r.n - 1 === q){ m.cant = r.valor; m.qIni = s; marcar(s, m.ini - 1); break; }
+    }
+  });
+
+  // 8) Observaciones de cada producto (lo que se dice después de su nombre)
+  const opciones = (typeof obsOpciones !== "undefined" ? obsOpciones : []).map(op => ({ op, toks: vozNorm(op).split(/[^a-z0-9]+/).filter(Boolean) })).filter(x => x.toks.length).sort((a, b) => b.toks.length - a.toks.length);
+  matches.forEach((m, idx) => {
+    const lim = idx + 1 < matches.length ? matches[idx+1].qIni : N;
+    const span = [];
+    let j = m.fin + 1;
+    while(j < lim){
+      if(usado[j]) break;
+      if(n[j] === ","){
+        if(j + 1 < lim && !usado[j+1] && VOZ_LEADS.has(n[j+1])){ j++; continue; }
+        break;
+      }
+      if(esCantidad(j)) break;
+      span.push(j); j++;
+    }
+    span.forEach(k => { usado[k] = true; });
+    const tomado = new Array(span.length).fill(false);
+    const hallados = [];
+    opciones.forEach(({ op, toks }) => {
+      for(let p = 0; p + toks.length <= span.length; p++){
+        let ok = true;
+        for(let k = 0; k < toks.length; k++){ if(tomado[p+k] || !vozIgual(n[span[p+k]], toks[k])){ ok = false; break; } }
+        if(ok){ for(let k = 0; k < toks.length; k++) tomado[p+k] = true; hallados.push({ pos: p, txt: op }); p += toks.length - 1; }
+      }
+    });
+    // Lo que sobre, separado por "y" / comas
+    let pieza = [];
+    const cerrar = () => {
+      if(!pieza.length) return;
+      const ini = pieza[0].pos;
+      const toks = pieza.map(x => n[span[x.pos]]);
+      while(toks.length && (VOZ_STOPW.has(toks[0]) && !VOZ_LEADS.has(toks[0]))) { toks.shift(); pieza.shift(); }
+      if(pieza.length){
+        const txt = pieza.map(x => o[span[x.pos]]).join(" ");
+        if(VOZ_LEADS.has(vozNorm(pieza[0] ? o[span[pieza[0].pos]] : ""))) hallados.push({ pos: pieza[0].pos, txt: VOZ_CAPITAL(txt) });
+        else avisos.push(`No entendí «${txt}» (después de ${m.c ? m.c.p.nombre : m.texto})`);
+      }
+      pieza = [];
+    };
+    span.forEach((k, p) => {
+      if(tomado[p]){ cerrar(); return; }
+      const t = n[k];
+      if(t === "," || t === "y" || t === "e"){ cerrar(); return; }
+      pieza.push({ pos: p });
+    });
+    cerrar();
+    hallados.sort((a, b) => a.pos - b.pos);
+    m.obs = [];
+    hallados.forEach(h => { if(!m.obs.some(x => x.toLowerCase() === h.txt.toLowerCase())) m.obs.push(h.txt); });
+  });
+
+  // 9) Productos que no están en el catálogo ("dos jugos de maracuyá")
+  const desconocidos = [];
+  for(let i = 0; i < N; i++){
+    if(usado[i]) continue;
+    const r = esCantidad(i);
+    if(!r) continue;
+    let j = i + r.n;
+    while(j < N && !usado[j] && (VOZ_CONT.has(n[j]) || n[j] === "de")) j++;
+    const palabras = [];
+    while(j < N && !usado[j] && n[j] !== "," && !esCantidad(j) && palabras.length < 5){ palabras.push(o[j]); j++; }
+    while(palabras.length && VOZ_STOPW.has(vozNorm(palabras[palabras.length - 1]))) palabras.pop();
+    if(palabras.length && palabras.some(w => !VOZ_STOPW.has(vozNorm(w)))){
+      marcar(i, i + r.n + palabras.length - 1);
+      const nombre = VOZ_CAPITAL(palabras.join(" ").toLowerCase());
+      desconocidos.push({ ini: i, nombre, cant: r.valor });
+      avisos.push(`«${nombre}» no está en el catálogo`);
+    }
+  }
+
+  // 10) Armado
+  const productos = [];
+  matches.forEach(m => {
+    productos.push({
+      ini: m.qIni,
+      nombre: m.c ? m.c.p.nombre : VOZ_CAPITAL(m.texto),
+      categoria: m.c ? (m.c.p.categoria || "") : "",
+      cantidad: m.cant,
+      precio: m.c ? Number(m.c.p.precio) : "",
+      obs: m.obs || [],
+      conocido: !!m.c
+    });
+  });
+  desconocidos.forEach(d => productos.push({ ini: d.ini, nombre: d.nombre, categoria: "", cantidad: d.cant, precio: "", obs: [], conocido: false }));
+  productos.sort((a, b) => a.ini - b.ini);
+
+  if(todoLlevar){
+    const opLlevar = (typeof obsOpciones !== "undefined" ? obsOpciones : []).find(textoEsParaLlevar) || "Para llevar";
+    productos.forEach(p => { if(!p.obs.some(textoEsParaLlevar)) p.obs.push(opLlevar); });
+  }
+  productos.forEach(p => { if(p.cantidad > 30 || p.cantidad < 1) avisos.push(`Cantidad rara: ${p.cantidad} × ${p.nombre}`); });
+
+  // Palabras sueltas que no se usaron
+  const sobras = [];
+  for(let i = 0; i < N; i++){
+    if(usado[i] || n[i] === "," || VOZ_IGNORAR.has(n[i]) || VOZ_STOPW.has(n[i]) || VOZ_CONT.has(n[i]) || n[i].length < 3) continue;
+    sobras.push(o[i]);
+  }
+  if(sobras.length) avisos.push(`No entendí: «${sobras.join(" ")}»`);
+
+  return { cliente, observacion, productos, pagos: { noPago, entradas: entradasPago }, avisos };
+}
+/* ===== VOZ-PARSER-FIN ===== */
+
+/* ===== Pedido por voz: interfaz ===== */
+const VOZ = { rec: null, activo: false, cancelado: false, final: "", interim: "", timer: null, error: "", oyo: false };
+
+function vozPanel(){
+  let p = document.getElementById("vozPanel");
+  if(!p){
+    p = document.createElement("div");
+    p.id = "vozPanel";
+    p.className = "no-print";
+    p.innerHTML = `<span class="voz-punto"></span><div class="voz-cuerpo"><b>Escuchando…</b><small id="vozTexto">Habla ahora</small></div><button type="button" id="vozX" title="Cancelar">✕</button>`;
+    document.body.appendChild(p);
+    p.querySelector("#vozX").addEventListener("click", () => vozCancelar());
+  }
+  return p;
+}
+
+function vozToast(html, ms){
+  let t = document.getElementById("vozToast");
+  if(!t){
+    t = document.createElement("div");
+    t.id = "vozToast";
+    t.className = "no-print";
+    t.addEventListener("click", () => { t.style.display = "none"; });
+    document.body.appendChild(t);
+  }
+  t.innerHTML = html;
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.style.display = "none"; }, ms || 6000);
+}
+
+function vozTimer(ms){
+  clearTimeout(VOZ.timer);
+  VOZ.timer = setTimeout(() => { try{ VOZ.rec && VOZ.rec.stop(); }catch(e){} }, ms);
+}
+
+function vozCancelar(){
+  VOZ.cancelado = true;
+  clearTimeout(VOZ.timer);
+  try{ VOZ.rec && VOZ.rec.abort(); }catch(e){}
+  VOZ.activo = false;
+  const p = document.getElementById("vozPanel");
+  if(p) p.style.display = "none";
+  const b = document.getElementById("btnVoz");
+  if(b) b.classList.remove("voz-activo");
+}
+
+window.iniciarPedidoVoz = function(){
+  if(VOZ.activo){ vozCancelar(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert("Este navegador no permite reconocimiento de voz. Usa Google Chrome o Microsoft Edge."); return; }
+  if(editandoId !== null){ alert("Estás editando un pedido. Guarda o cancela la edición antes de dictar uno nuevo."); return; }
+  const d = dia();
+  if(!d || d.cerrado){ alert("Este día ya está cerrado."); return; }
+  if(typeof cerrarPopupObs === "function") cerrarPopupObs();
+
+  const rec = new SR();
+  rec.lang = "es-PE";
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  VOZ.rec = rec; VOZ.activo = true; VOZ.cancelado = false;
+  VOZ.final = ""; VOZ.interim = ""; VOZ.error = ""; VOZ.oyo = false;
+
+  const panel = vozPanel();
+  panel.style.display = "flex";
+  panel.querySelector("#vozTexto").textContent = "Habla ahora";
+  const btn = document.getElementById("btnVoz");
+  if(btn) btn.classList.add("voz-activo");
+
+  rec.onresult = e => {
+    let fin = "", inter = "";
+    for(let i = 0; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) fin += t + " "; else inter += t;
+    }
+    VOZ.final = fin; VOZ.interim = inter; VOZ.oyo = true;
+    panel.querySelector("#vozTexto").textContent = (fin + inter).trim() || "Habla ahora";
+    vozTimer(2200);   // cuando se calla ~2 s, cierra y guarda
+  };
+  rec.onerror = e => {
+    if(e.error === "not-allowed" || e.error === "service-not-allowed") VOZ.error = "Permite el uso del micrófono en el navegador (ícono del candado).";
+    else if(e.error === "audio-capture") VOZ.error = "No se detecta ningún micrófono.";
+    else if(e.error === "network") VOZ.error = "Sin conexión: el reconocimiento de voz necesita internet.";
+  };
+  rec.onend = () => {
+    clearTimeout(VOZ.timer);
+    const cancelado = VOZ.cancelado;
+    VOZ.activo = false;
+    panel.style.display = "none";
+    if(btn) btn.classList.remove("voz-activo");
+    if(cancelado) return;
+    if(VOZ.error){ vozToast("🎤 " + esc(VOZ.error), 8000); return; }
+    vozProcesar((VOZ.final + " " + VOZ.interim).trim());
+  };
+  try{
+    rec.start();
+    vozTimer(9000);   // si no habla nada en 9 s, se cierra
+  }catch(err){
+    VOZ.activo = false; panel.style.display = "none";
+    if(btn) btn.classList.remove("voz-activo");
+  }
+};
+
+async function vozProcesar(texto){
+  if(!texto){ vozToast("🎤 No te escuché. Intenta de nuevo."); return; }
+  const r = vozParsear(texto);
+  const citado = `<div class="voz-cita">«${esc(texto)}»</div>`;
+  if(!r.productos.length){
+    vozToast(`⚠️ No entendí ningún producto.${citado}`, 9000);
+    return;
+  }
+
+  // Rellenar el formulario
+  $("cliente").value = r.cliente || "";
+  $("observacion").value = r.observacion || "";
+  $("productos").innerHTML = "";
+  $("pagos").innerHTML = "";
+  r.productos.forEach(p => agregarFilaProducto(p.nombre, p.categoria || "", p.cantidad, p.precio === "" || !Number.isFinite(p.precio) ? "" : p.precio, p.obs));
+  const total = r.productos.reduce((s, p) => s + (Number(p.cantidad) || 0) * (Number(p.precio) || 0), 0);
+  const ents = r.pagos.entradas;
+  if(ents.length){
+    const conocido = ents.reduce((s, e) => s + (e.monto == null ? 0 : e.monto), 0);
+    const sinMonto = ents.filter(e => e.monto == null);
+    sinMonto.forEach(e => { e.monto = sinMonto.length === 1 ? Math.max(0, Number((total - conocido).toFixed(2))) : null; });
+    ents.forEach(e => { if(e.monto != null && e.monto > 0) agregarFilaPago(e.metodo, e.monto); });
+  }
+  calcularVueltoEnVivo();
+  actualizarSugerenciaCliente();
+
+  if(r.avisos.length){
+    vozToast(`⚠️ Revisa el pedido (no se guardó):<br>• ${r.avisos.map(esc).join("<br>• ")}${citado}`, 14000);
+    return;
+  }
+  const ok = await guardarPedido();
+  if(ok){
+    const nProd = r.productos.reduce((s, p) => s + p.cantidad, 0);
+    vozToast(`✅ Pedido guardado · ${nProd} producto${nProd === 1 ? "" : "s"} · S/ ${total.toFixed(2)}${citado}`, 7000);
+    if($("cliente")) $("cliente").focus();
+  }
+}
+/* ===== fin pedido por voz ===== */
+
 function cargarPedidoParaEditar(id){
   const d = dia();
   if(d.cerrado) return;
@@ -5041,7 +6061,7 @@ function cargarPedidoParaEditar(id){
   $("productos").innerHTML = "";
   $("pagos").innerHTML = "";
 
-  ordenarProductosPorComanda(p.productos || []).forEach(x => agregarFilaProducto(x.nombre, x.categoria, x.cantidad, x.precio));
+  ordenarProductosPorComanda(p.productos || []).forEach(x => agregarFilaProducto(x.nombre, x.categoria, x.cantidad, x.precio, x.obs));
   if(p.pagos && p.pagos.length > 0){
     p.pagos.forEach(pg => agregarFilaPago(pg.metodo, pg.metodo === "Efectivo" && pg.pagaCon ? pg.pagaCon : pg.monto));
   }
@@ -5126,6 +6146,7 @@ window.restaurarDiaDePapelera = async function(fecha){
   datos[fecha] = {
     pedidos: Array.isArray(item.diaData.pedidos) ? item.diaData.pedidos : [],
     cerrado: Boolean(item.diaData.cerrado),
+    reabierto: !item.diaData.cerrado && Boolean(item.diaData.reabierto),
     responsables: Array.isArray(item.diaData.responsables) ? item.diaData.responsables : [],
     registroUsuariosDia: Array.isArray(item.diaData.registroUsuariosDia) ? item.diaData.registroUsuariosDia : [],
     registroUsuariosEliminados: Array.isArray(item.diaData.registroUsuariosEliminados) ? item.diaData.registroUsuariosEliminados : []
@@ -5243,6 +6264,7 @@ window.cerrarDia = function(){
       if(r.salida === "Activo") r.salida = horaCierre;
     });
     d.cerrado = true;
+    d.reabierto = false;
     cancelarEdicion();
     guardarDatos();
     actualizar();
@@ -5255,6 +6277,7 @@ window.reabrirDia = function(){
   if(!d || !d.cerrado) return alert("Este día no está cerrado.");
   if(confirm("¿Deseas reabrir este día?")){
     d.cerrado = false;
+    d.reabierto = true;
     guardarDatos();
     actualizar();
     alert("¡Día reabierto correctamente!");
@@ -5335,7 +6358,7 @@ window.ejecutarExportacionExcel = function(){
     const filasPedidosHtml = (d.pedidos && d.pedidos.length)
       ? d.pedidos.map((p, pIdx) => {
           const prodOrdenados = ordenarProductosPorComanda(p.productos || []);
-          const prodStr = prodOrdenados.map(prod => `${prod.cantidad}x ${prod.nombre} (${prod.categoria})`).join(" | ");
+          const prodStr = prodOrdenados.map(prod => `${prod.cantidad}x ${prod.nombre} (${prod.categoria})${obsProductoTxt(prod) ? ` [Obs: ${obsProductoTxt(prod)}]` : ""}`).join(" | ");
           const pagosConVuelto = formatearPagosConVuelto(p);
           return `
             <tr style="background:${pIdx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
@@ -5515,7 +6538,7 @@ window.ejecutarExportacionPDF = function(){
         p.cliente,
         cliDatos.dni,
         cliDatos.telefono,
-        prodOrdenados.map(prod => `${prod.cantidad}x ${prod.nombre} (${prod.categoria})`).join("\n"),
+        prodOrdenados.map(prod => `${prod.cantidad}x ${prod.nombre} (${prod.categoria})${obsProductoTxt(prod) ? `\n   > Obs: ${obsProductoTxt(prod)}` : ""}`).join("\n"),
         p.observacion || "-",
         p.estado,
         pagosDetalle,
@@ -5753,7 +6776,9 @@ function actualizar(){
 
   $("estadoDia").innerHTML = d.cerrado
     ? '<span class="closed">🔒 Día cerrado</span>'
-    : '<span class="opened">🟢 Día abierto</span>';
+    : (d.reabierto
+        ? '<span class="estado-dia-reabierto">🔓 Día reabierto</span>'
+        : '<span class="opened">🟢 Día abierto</span>');
 
   const partesResumen = [];
   categoriasOrden.forEach(cat => {
@@ -5804,7 +6829,21 @@ function actualizar(){
     prodsOrdenados.forEach((x, prodIdx) => {
       const div = document.createElement("div");
       div.textContent = `${prodIdx + 1}. ${x.cantidad} × ${x.nombre} (${x.categoria})`;
+      if(productoEsParaLlevar(p, x)){
+        const ic = document.createElement("span");
+        ic.textContent = "🛍️ ";
+        ic.title = "Para llevar";
+        ic.style.cssText = "font-size:1.35em;vertical-align:middle;";
+        div.prepend(ic);
+      }
       td.append(div);
+      const obsTxtItem = obsProductoTxt(x);
+      if(obsTxtItem){
+        const dObs = document.createElement("div");
+        dObs.style.cssText = "margin-left:18px;font-size:12px;font-weight:700;color:#c2410c;";
+        dObs.textContent = "↳ " + obsTxtItem;
+        td.append(dObs);
+      }
     });
 
     const faltaPago = obtenerFaltaPagarPedido(p);
@@ -5971,7 +7010,7 @@ function calcularResumenYDeudores(mesFiltro = null){
           pedidoId: p.id,
           numeroPedido: idx + 1,
           cliente: p.cliente || "Sin nombre",
-          productosTxt: prodsOrdenados.map(pr => `${pr.cantidad}x ${pr.nombre} (${pr.categoria})`).join(", "),
+          productosTxt: prodsOrdenados.map(pr => `${pr.cantidad}x ${pr.nombre} (${pr.categoria})${obsProductoTxt(pr) ? ` [${obsProductoTxt(pr)}]` : ""}`).join(", "),
           totalPedido: tot,
           pagado,
           falta,
@@ -6000,7 +7039,7 @@ function crearFilaDetalleHistorialDia(fecha){
   const respHistorial = obtenerTextoResponsables(dHistorial);
 
   const bDia = document.createElement("button");
-  bDia.className = "btn-dia";
+  bDia.className = "btn-dia" + (dHistorial.reabierto && !dHistorial.cerrado ? " dia-reabierto" : "");
   bDia.textContent = `${formatearFecha(fecha)} · ${respHistorial} · ${dHistorial.pedidos.length} pedidos · ${dinero(totalDia(dHistorial))} · ${estadoTexto}`;
   bDia.onclick = () => {
     $("fecha").value = fecha;
@@ -6067,6 +7106,7 @@ function construirCalendarioCompactoMes(mesPrefijo, fechasDelMes){
       const tieneDeuda = (dObj.pedidos || []).some(p => obtenerFaltaPagarPedido(p) > 0);
       celda.classList.add("con-datos");
       if(tieneDeuda) celda.classList.add("con-deuda");
+      if(dObj.reabierto && !dObj.cerrado) celda.classList.add("dia-reabierto");
       if(fechaDetalleSel === fStr) celda.classList.add("seleccionada");
       celda.title = `${formatearFecha(fStr)} · ${dObj.pedidos.length} pedidos · ${dinero(totD)}`;
       celda.innerHTML = `
@@ -6545,7 +7585,28 @@ window.imprimirPedido = function(id){
       <hr style="margin:6px 0;border:0.5px dashed #000;">
       DETALLE:
       <div style="margin-top:6px">
-        ${prodsOrdenados.map(x => `<div>${x.cantidad} x ${esc(x.nombre)} (${esc(x.categoria)}) - ${dinero(x.subtotal)}</div>`).join("")}
+        ${(() => {
+          const lineaProd = (x, sombreado) => {
+            const linea = `${x.cantidad} x ${esc(x.nombre)} (${esc(x.categoria)}) - ${dinero(x.subtotal)}`;
+            const obsItem = sombreado ? { obs: (x.obs || []).filter(o => !textoEsParaLlevar(o)) } : x;
+            const obsL = obsProductoTxt(obsItem) ? `<div style="padding-left:12px;font-size:11px;font-weight:bold;">» ${esc(obsProductoTxt(obsItem))}</div>` : "";
+            const est = sombreado ? ' style="background:#d4d4d4;font-weight:bold;padding:1px 3px;-webkit-print-color-adjust:exact;print-color-adjust:exact;"' : "";
+            return `<div${est}>${linea}</div>${obsL}`;
+          };
+          const normales = prodsOrdenados.filter(x => !productoEsParaLlevar(p, x));
+          const llevar = prodsOrdenados.filter(x => productoEsParaLlevar(p, x));
+          let out = "";
+          if(normales.length){
+            const nComer = normales.reduce((t, x) => t + (Number(x.cantidad) || 1), 0);
+            out += `<div style="font-size:12px;font-weight:bold;margin:4px 0;">🍽️ PARA COMER: ${nComer}</div>`;
+          }
+          out += normales.map(x => lineaProd(x, false)).join("");
+          if(llevar.length){
+            out += `${normales.length ? `<hr style="margin:6px 0;border:0.5px dashed #000;">` : ""}<div style="font-size:12px;font-weight:bold;margin:4px 0;">🛍️ ${textoBadgeParaLlevar(p)}</div>`;
+            out += llevar.map(x => lineaProd(x, true)).join("");
+          }
+          return out;
+        })()}
       </div>
       <hr style="margin:6px 0;border:0.5px dashed #000;">
       PAGOS:
@@ -6739,7 +7800,7 @@ window.imprimir = function(){
         const prodsOrdenados = ordenarProductosPorComanda(p.productos || []);
         return `
           #${index+1}. ${esc(p.cliente)} (${p.estado}) [${horaReg.slice(1).join(" ")}]<br>
-          ${prodsOrdenados.map(x => `&nbsp;&nbsp;- ${x.cantidad} x ${esc(x.nombre)} (${esc(x.categoria)}) [${dinero(x.subtotal)}]<br>`).join("")}
+          ${prodsOrdenados.map(x => `&nbsp;&nbsp;- ${x.cantidad} x ${esc(x.nombre)} (${esc(x.categoria)}) [${dinero(x.subtotal)}]<br>${obsProductoTxt(x) ? `&nbsp;&nbsp;&nbsp;&nbsp;» ${esc(obsProductoTxt(x))}<br>` : ""}`).join("")}
           ${p.pagos && p.pagos.length ? `&nbsp;&nbsp;Pagos: ${p.pagos.map(pg => `${pg.metodo}: ${dinero(pg.pagaCon || pg.monto)}`).join(" | ")} | ${estadoPagoTxt}<br>` : `&nbsp;&nbsp;${estadoPagoTxt}<br>`}
           &nbsp;&nbsp;Total: ${dinero(p.total)}${p.observacion ? ` | Obs: ${esc(p.observacion)}` : ""}<br><br>
           <hr style="border:0.5px dashed #ccc;margin:8px 0;">
