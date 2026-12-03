@@ -8302,7 +8302,7 @@ window.imprimir = function(){
     const vistosReg = new Set();
     const agregarReg = n => {
       const c = String(n || "").trim();
-      if(c && !vistosReg.has(c.toLowerCase())){ vistosReg.add(c.toLowerCase()); candidatosConectados.push(c); }
+      if(c && usuariosVigentesLower.has(c.toLowerCase()) && !vistosReg.has(c.toLowerCase())){ vistosReg.add(c.toLowerCase()); candidatosConectados.push(c); }
     };
     (d.registroUsuariosDia || []).forEach(r => { if(r) agregarReg(r.usuario); });
     if(!candidatosConectados.length) (d.responsables || []).forEach(agregarReg);
