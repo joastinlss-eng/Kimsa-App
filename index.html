@@ -8296,6 +8296,18 @@ window.imprimir = function(){
     });
   }
 
+  /* Si nadie quedó "activo" (p. ej. al cerrar el día ya se marcó la salida de todos),
+     el responsable son los usuarios que abrieron/cerraron ese día según el registro. */
+  if(!candidatosConectados.length){
+    const vistosReg = new Set();
+    const agregarReg = n => {
+      const c = String(n || "").trim();
+      if(c && !vistosReg.has(c.toLowerCase())){ vistosReg.add(c.toLowerCase()); candidatosConectados.push(c); }
+    };
+    (d.registroUsuariosDia || []).forEach(r => { if(r) agregarReg(r.usuario); });
+    if(!candidatosConectados.length) (d.responsables || []).forEach(agregarReg);
+  }
+
   const nombresUnicos = [];
   const vistosNombres = new Set();
   candidatosConectados.forEach(nom => {
@@ -8316,11 +8328,16 @@ window.imprimir = function(){
         const nombreMostrar = (userObj && userObj.usuario ? String(userObj.usuario).trim() : String(nombreCap || "").trim()).toUpperCase();
         const dniRaw = userObj && userObj.dni ? String(userObj.dni).trim() : "";
         const dniEncontrado = (dniRaw && dniRaw !== "-") ? dniRaw : "_________________";
+        const regsU = (d.registroUsuariosDia || []).filter(r => r && String(r.usuario || "").trim().toLowerCase() === keyBuscada);
+        const ingU = regsU.length ? regsU[0].ingreso : "";
+        const salU = regsU.length ? regsU[regsU.length - 1].salida : "";
+        const horasHtml = ingU ? `<div><strong>Ingreso:</strong> ${esc(ingU)} &nbsp; <strong>Salida:</strong> ${esc(salU && salU !== "Activo" ? salU : "en turno")}</div>` : "";
         return `
           <div style="text-align:left;line-height:1.6;margin:12px 0 18px;padding-top:8px;border-top:1px dashed #000;">
             <div><strong>Responsable del turno</strong></div>
             <div><strong>Nombre:</strong> ${esc(nombreMostrar)}</div>
             <div><strong>DNI:</strong> ${esc(dniEncontrado)}</div>
+            ${horasHtml}
             <div style="margin-top:8px;"><strong>Firma:</strong> ________________________</div>
           </div>`;
       }).join("")
